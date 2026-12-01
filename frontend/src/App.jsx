@@ -8,6 +8,8 @@ import MenuPage from './pages/MenuPage';
 import DashboardPage from './pages/DashboardPage';
 import AlertsPage from './pages/AlertsPage';
 import KitchenBoardPage from './pages/KitchenBoardPage';
+import StaffPage from './pages/StaffPage';
+import ChangePasswordPage from './pages/ChangePasswordPage';
 import { ProtectedRoute, homeFor } from './components/ProtectedRoute';
 import { ToastProvider, useDocumentTitle } from './components/ui';
 import './styles.css';
@@ -49,6 +51,8 @@ export default function App() {
           <Route path="/menu" element={guard(<MenuPage />, ['MANAGER'])} />
           <Route path="/dashboard" element={guard(<DashboardPage />, ['MANAGER'])} />
           <Route path="/alerts" element={guard(<AlertsPage />)} />
+          <Route path="/staff" element={guard(<StaffPage />, ['MANAGER'])} />
+          <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="*" element={guard(<NotFound />)} />
         </Routes>
       </ToastProvider>

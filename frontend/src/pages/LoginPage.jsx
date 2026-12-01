@@ -12,6 +12,8 @@ const DEMO = [
 
 // Turn raw server errors into plain language that says what to do next.
 function friendly(msg = '') {
+  if (/deactivated/i.test(msg)) return 'This account has been deactivated. Please speak to your manager.';
+  if (/expired/i.test(msg)) return 'Your session has expired. Please sign in again.';
   if (/invalid|credential|password|unauthor/i.test(msg)) return "That email and password don't match. Check for typos and try again.";
   if (/fetch|network|failed to/i.test(msg)) return "Can't reach the server. Check your connection and try again in a moment.";
   return msg || 'Sign in failed. Please try again.';
@@ -23,10 +25,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  // Why we were sent here (session expired / account deactivated), if anything.
+  const reason = new URLSearchParams(location.search).get('reason');
+  const [error, setError] = useState(reason ? friendly(reason) : '');
 
   if (isAuthenticated) return <Navigate to={homeFor(user)} replace />;
 

@@ -45,13 +45,16 @@ router.post('/login', async (req, res, next) => {
     }
 
     const user = await prisma.user.findUnique({
-      where: { email: value.email },
+      // Emails are stored lower-case, so "Sam@Cafe.com" still signs in.
+      where: { email: value.email.trim().toLowerCase() },
       select: {
         id: true,
         email: true,
         name: true,
         role: true,
         passwordHash: true,
+        isActive: true,
+        mustChangePassword: true,
       },
     });
 
@@ -63,6 +66,10 @@ router.post('/login', async (req, res, next) => {
     const valid = await bcrypt.compare(value.password, user.passwordHash);
     if (!valid) {
       return next(AppError.UNAUTHORIZED('Invalid email or password'));
+    }
+    // Checked after the password so a deactivated account can't be probed.
+    if (!user.isActive) {
+      return next(AppError.FORBIDDEN('This account has been deactivated. Please speak to your manager.'));
     }
 
     const token = jwt.sign(
@@ -79,6 +86,7 @@ router.post('/login', async (req, res, next) => {
         email: user.email,
         name: user.name,
         role: user.role,
+        mustChangePassword: user.mustChangePassword,
       },
       token, // also return in body for localStorage fallback (incognito-safe)
     });
@@ -102,12 +110,44 @@ router.get('/me', auth, async (req, res, next) => {
   try {
     const user = await prisma.user.findUnique({
       where: { id: req.user.id },
-      select: { id: true, email: true, name: true, role: true, createdAt: true },
+      select: { id: true, email: true, name: true, role: true, createdAt: true, mustChangePassword: true },
     });
     if (!user) {
       return next(AppError.NOT_FOUND('User'));
     }
     res.json({ user });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── POST /api/auth/change-password ──────────────────────────────────
+// Any signed-in user. Required after a manager creates the account or
+// resets the password (mustChangePassword = true).
+const changePasswordSchema = Joi.object({
+  current_password: Joi.string().min(1).required(),
+  new_password: Joi.string().min(8).max(128).required()
+    .messages({ 'string.min': 'New password must be at least 8 characters' }),
+});
+
+router.post('/change-password', auth, async (req, res, next) => {
+  try {
+    const { error, value } = changePasswordSchema.validate(req.body, { abortEarly: false });
+    if (error) {
+      return next(AppError.BAD_REQUEST(error.details.map((d) => d.message).join('; ')));
+    }
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user) return next(AppError.NOT_FOUND('User'));
+    const ok = await bcrypt.compare(value.current_password, user.passwordHash);
+    if (!ok) return next(AppError.BAD_REQUEST('Current password is incorrect'));
+    if (value.current_password === value.new_password) {
+      return next(AppError.BAD_REQUEST('Choose a password different from the current one'));
+    }
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await bcrypt.hash(value.new_password, 10), mustChangePassword: false },
+    });
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

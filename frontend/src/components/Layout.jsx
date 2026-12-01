@@ -31,7 +31,7 @@ export default function Layout({ children }) {
     { to: '/orders', icon: 'orders', label: isManager ? 'All orders' : 'My orders', end: true },
     { to: '/orders/new', icon: 'plus', label: 'New order' },
     { to: '/board', icon: 'board', label: 'Kitchen board' },
-    ...(isManager ? [{ to: '/menu', icon: 'book', label: 'Menu' }] : []),
+    ...(isManager ? [{ to: '/menu', icon: 'book', label: 'Menu' }, { to: '/staff', icon: 'users', label: 'Staff' }] : []),
     { to: '/alerts', icon: 'bell', label: 'Late orders', count: alertCount },
   ];
 
@@ -67,6 +67,7 @@ export default function Layout({ children }) {
             </div>
           </div>
           <div className="nav">
+            <NavLink to="/change-password"><Icon name="user" /> Change password</NavLink>
             <a href="#logout" onClick={(e) => { e.preventDefault(); handleLogout(); }}>
               <Icon name="logout" /> Sign out
             </a>
@@ -91,7 +92,7 @@ export default function Layout({ children }) {
         <main id="main" className="page">{children}</main>
 
         <nav className="tabbar" aria-label="Main navigation">
-          {items.filter((it) => it.to !== '/menu').slice(0, 5).map((it) => (
+          {items.filter((it) => it.to !== '/menu' && it.to !== '/staff').slice(0, 5).map((it) => (
             <NavLink key={it.to} to={it.to} end={it.end}>
               <Icon name={it.icon} size={22} />
               {it.label.replace('All orders', 'Orders').replace('My orders', 'Orders').replace('Kitchen board', 'Board').replace('Late orders', 'Late')}

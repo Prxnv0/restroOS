@@ -598,10 +598,13 @@ router.post('/:id/collaborators', auth, requireOrderAccess(), async (req, res, n
       where: {
         OR: [{ id: waiter_id }, { email: waiter_id }],
       },
-      select: { id: true, role: true, name: true, email: true },
+      select: { id: true, role: true, name: true, email: true, isActive: true },
     });
     if (!target) {
       return next(AppError.NOT_FOUND('User'));
+    }
+    if (!target.isActive) {
+      return next(AppError.BAD_REQUEST(`${target.name}'s account is deactivated`));
     }
     if (target.role !== 'WAITER') {
       return next(AppError.BAD_REQUEST('Collaborator must be a waiter'));

@@ -46,6 +46,9 @@ Code: v1 is git tag `v1-baseline`. Run `git diff v1-baseline` to see every chang
 | C19 | Dashboard | Number tiles + 3 plain tables; `alert()` popup if CSV export fails | Aesthetic & minimalist design; Visibility | KPI cards link to the matching orders, bar charts (click a status to filter), late-orders callout, chart/table toggle, toast on export | 2 |
 | C20 | All screens | Inline `style={{color:'red'}}` errors, "Loading…" text, no success feedback | Visibility of system status; Consistency | One design system: toasts after every action, skeleton loaders, consistent banners, status colour + dot + label | 3 |
 | C21 | Unknown URL | Plain text "Not found." | Help users recover from errors | 404 page with explanation and "Go to home" | 1 |
+| C22 | Staff (manager) | **No way to add staff.** Accounts only existed if a developer ran the seed script; nothing happened when a waiter left | Match with real world; User control & freedom | New Staff page: add a waiter (name + email), one-time temporary password with Copy buttons, reset password, deactivate with a warning about their open orders, reactivate, Undo | 4 |
+| C23 | First sign-in / account | No way to change your password; a manager-chosen password would stay forever | Error prevention (security); User control | Forced "Choose your own password" screen on first sign-in, strength meter, show passwords, "Change password" in the sidebar | 3 |
+| C24 | Deactivated account | (not possible in v1) | Help users recognise, diagnose & recover from errors | A deactivated waiter is signed out at once and sees "This account has been deactivated. Please speak to your manager." instead of a generic error | 2 |
 
 ---
 
@@ -111,6 +114,18 @@ Name files like `C08-v1-new-order.png` / `C08-v2-new-order.png` so they match th
 - **v1:** `/dashboard` → capture the tiles and the 3 tables.
 - **v2:** `/dashboard` → capture KPI cards, bar charts and the late-orders banner.
 
+### C22–C24: Staff management (new feature, so there's no v1 screenshot)
+- **v1:** there is no staff screen. Show the v1 manager nav (Orders, + New, Menu, Dashboard, Alerts) to make the point.
+- **v2:** sign in as manager → **Staff** → capture the list (role chips, "4 open orders" link).
+- **v2:** **Add waiter** → press "Add waiter" with empty fields → capture the inline errors.
+  Fill in e.g. "Sam Patel" / `sam.patel@example.com` → capture the **"Sam Patel has been added"** dialog with the temporary password and Copy buttons.
+- **v2:** sign out, sign in as the new waiter with the temporary password → capture **"Welcome, Sam! … Choose your own password"** with the strength meter.
+- **v2:** as manager, click **Deactivate** on *Jordan Waiter* → capture the dialog warning about Jordan's open orders (then click "Keep it").
+- **v2:** deactivate *Sam* → capture the toast with **Undo**, then tick "Show deactivated" → capture the greyed-out row with **Reactivate**.
+- **v2:** try to sign in as Sam → capture "This account has been deactivated. Please speak to your manager."
+
+> Running the backend tests or the seed script resets the database, which removes any waiters you added by hand. Add them again before taking these screenshots.
+
 ### C21: 404
 - **v1:** go to `/xyz` → "Not found."  **v2:** `/xyz` → the 404 page.
 
@@ -126,6 +141,12 @@ All additive; every original requirement and API stays the same.
 | Order list now returns `primaryWaiter.name` and active line count | `backend/src/routes/orders.js` | Waiter + Items columns (C5) |
 | `GET /api/orders/board`: open orders with their dishes (same role rules as the list) | `backend/src/routes/orders.js` | Kitchen board (C16), busy tables (C8) |
 | `GET /api/users/waiters`: names for pickers | `backend/src/routes/users.js`, `backend/src/index.js` | Waiter filter (C6), Team tab (C15) |
+| Users get `isActive` and `mustChangePassword` (never deleted, so order history stays intact) | `prisma/schema.prisma` | Staff page (C22–C24) |
+| `GET/POST /api/users`, `POST /api/users/:id/reset-password`, `PATCH /api/users/:id` (manager only; waiters only; not yourself). Temporary passwords are random, shown once and stored only as a bcrypt hash | `backend/src/routes/users.js` | Staff page (C22) |
+| `POST /api/auth/change-password`; login returns `mustChangePassword`, refuses deactivated accounts, and ignores email case | `backend/src/routes/auth.js` | First sign-in (C23) |
+| Auth middleware rejects deactivated users even with a valid token (30 s cache, cleared instantly on deactivate) | `backend/src/middleware/auth.js` | C24 |
+| Deactivated waiters can't be added as collaborators and are hidden from pickers | `backend/src/routes/orders.js`, `users.js` | C15, C22 |
+| Tests for all of the above | `backend/tests/14-staff.test.js` | |
 | Seed: categories + 4 extra dishes (Garlic Bread, Fresh Lime Soda, Iced Coffee, Chocolate Brownie) | `prisma/seed.js` | Realistic menu for testing |
 
 ## Frontend files
@@ -138,6 +159,8 @@ All additive; every original requirement and API stays the same.
 | `frontend/src/components/Icon.jsx` | Inline icon set (no new dependency) |
 | `frontend/src/lib/format.js` | Plain-language status labels, money, "x min ago" |
 | `frontend/src/pages/KitchenBoardPage.jsx` | **New** kitchen board (C16) |
+| `frontend/src/pages/StaffPage.jsx` | **New** staff management (C22) |
+| `frontend/src/pages/ChangePasswordPage.jsx` | **New** first-sign-in / change password (C23) |
 | `frontend/src/pages/*.jsx` | Every other page redesigned (see table above) |
 
 ---
@@ -152,5 +175,6 @@ Run the same tasks on v1 and v2 with 5 participants and record time + success + 
 4. **T4:** Find which order has been waiting the longest, and open it.
 5. **T5 (manager):** Mark Grilled Salmon as sold out.
 6. **T6 (manager):** Show all orders handled by Jordan Waiter.
+7. **T7 (manager, v2 only):** A new waiter, Sam, starts today. Give Sam an account. Later Sam leaves, so remove their access.
 
 Then ask the 10 SUS (System Usability Scale) questions after each version and compare the scores.

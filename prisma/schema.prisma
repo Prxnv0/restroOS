@@ -31,6 +31,12 @@ model User {
   passwordHash String   @map("password_hash")
   name         String
   role         Role     @default(WAITER)
+  // v2 (staff management): a manager can deactivate a waiter who leaves.
+  // Users are never deleted, so their order history stays intact.
+  isActive           Boolean @default(true) @map("is_active")
+  // Set when a manager creates the account or resets the password; the user
+  // must choose their own password on next sign-in.
+  mustChangePassword Boolean @default(false) @map("must_change_password")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 

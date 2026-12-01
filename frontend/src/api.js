@@ -62,6 +62,13 @@ async function request(path, options = {}) {
 
   if (!response.ok) {
     const message = body?.message || body || response.statusText;
+    // v2: if a signed-in session stops being valid (expired, or the account was
+    // deactivated by a manager), send the user to sign-in with the reason
+    // instead of leaving every page showing errors.
+    if (response.status === 401 && token && !path.startsWith('/api/auth/')) {
+      clearToken();
+      window.location.assign(`/login?reason=${encodeURIComponent(message)}`);
+    }
     const code = body?.error || 'REQUEST_FAILED';
     throw new ApiError(message, response.status, code, body);
   }
@@ -182,6 +189,27 @@ export async function fetchWaiters() {
 
 export async function fetchBoard() {
   return api.get('/api/orders/board');
+}
+
+// Staff management (manager) + own password
+export async function fetchStaff() {
+  return api.get('/api/users');
+}
+
+export async function createStaff(data) {
+  return api.post('/api/users', data);
+}
+
+export async function resetStaffPassword(id) {
+  return api.post(`/api/users/${id}/reset-password`);
+}
+
+export async function setStaffActive(id, is_active) {
+  return api.patch(`/api/users/${id}`, { is_active });
+}
+
+export async function changePassword(current_password, new_password) {
+  return api.post('/api/auth/change-password', { current_password, new_password });
 }
 
 // Dashboard helper (manager only) — returns headline metrics, breakdowns, 14-day chart.

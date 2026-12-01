@@ -19,9 +19,13 @@ export function AuthProvider({ children }) {
     try {
       const { user } = await fetchMe();
       setUser(user);
-    } catch (_) {
+    } catch (err) {
       // Token may be stale/invalid — clear it and treat as not logged in
       clearToken();
+      // v2: tell the user why (e.g. a manager deactivated the account).
+      if (/deactivated/i.test(err?.message || '') && !window.location.search.includes('reason=')) {
+        window.location.replace(`/login?reason=${encodeURIComponent(err.message)}`);
+      }
     } finally {
       setLoading(false);
     }
@@ -61,6 +65,8 @@ export function AuthProvider({ children }) {
     error,
     login: handleLogin,
     logout: handleLogout,
+    // Merge fields into the signed-in user (e.g. after changing password).
+    updateUser: (patch) => setUser((u) => (u ? { ...u, ...patch } : u)),
     isAuthenticated: !!user,
     isManager: user?.role === 'MANAGER',
     isWaiter: user?.role === 'WAITER',
