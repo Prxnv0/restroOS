@@ -80,6 +80,7 @@ router.post('/', auth, requireRole('MANAGER'), async (req, res, next) => {
         name: value.name,
         price: value.price,
         isAvailable: value.is_available !== undefined ? value.is_available : true,
+        ...(value.category ? { category: value.category } : {}),
       },
     });
     res.status(201).json({ item });
@@ -103,6 +104,7 @@ router.patch('/:id', auth, requireRole('MANAGER'), async (req, res, next) => {
     if (value.price !== undefined) data.price = value.price;
     if (value.is_available !== undefined) data.isAvailable = value.is_available;
     if (value.is_archived !== undefined) data.isArchived = value.is_archived;
+    if (value.category !== undefined) data.category = value.category;
 
     const item = await prisma.menuItem.update({
       where: { id: req.params.id },

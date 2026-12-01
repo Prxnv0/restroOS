@@ -174,12 +174,60 @@ router.get('/', auth, async (req, res, next) => {
           updatedAt: true,
           archivedAt: true,
           servedAt: true,
+          // v2 (usability): show who owns each order and how many items it has
+          primaryWaiter: { select: { id: true, name: true } },
+          _count: { select: { lines: { where: { status: 'ACTIVE' } } } },
         },
       }),
       prisma.order.count({ where }),
     ]);
 
     res.json({ orders, total, page, limit });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ── GET /api/orders/board (v2 usability) ────────────────────────────────
+// Kitchen / floor board: every open, non-archived order the viewer can see,
+// with its active lines, so staff can see what is waiting without opening
+// each order. Same role scoping as the list endpoint.
+router.get('/board', auth, async (req, res, next) => {
+  try {
+    const where = {
+      archivedAt: null,
+      status: { in: ['PLACED', 'ACCEPTED', 'PREPARING', 'READY'] },
+    };
+    if (req.user.role !== 'MANAGER') {
+      where.OR = [
+        { primaryWaiterId: req.user.id },
+        { collaborators: { some: { waiterId: req.user.id } } },
+      ];
+    }
+    const orders = await prisma.order.findMany({
+      where,
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        tableNumber: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        primaryWaiterId: true,
+        primaryWaiter: { select: { id: true, name: true } },
+        lines: {
+          where: { status: 'ACTIVE' },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            quantity: true,
+            specialInstructions: true,
+            menuItem: { select: { name: true } },
+          },
+        },
+      },
+    });
+    res.json({ orders });
   } catch (err) {
     next(err);
   }

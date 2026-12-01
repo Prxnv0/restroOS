@@ -1,162 +1,183 @@
+// Manager dashboard.
+// v1: four plain number tiles, then three plain tables (status, waiters,
+// 14 days as rows of numbers) and a browser alert() if export failed.
+// v2: KPI cards that link to the matching orders, bar charts you can read at
+// a glance, clickable status bars, a late-orders callout and toast feedback.
 import { useState, useEffect } from 'react';
-import { fetchDashboard, fetchTodaysOrdersCsv } from '../api';
+import { Link } from 'react-router-dom';
+import { fetchDashboard, fetchTodaysOrdersCsv, fetchAlerts } from '../api';
+import { useAuth } from '../context/AuthContext';
+import Icon from '../components/Icon';
+import { Banner, Button, Skeleton, useToast, useDocumentTitle } from '../components/ui';
+import { money, statusLabel } from '../lib/format';
 
-// Helper to format date as YYYY-MM-DD
-function formatDate(date) {
-  return date.toISOString().split('T')[0];
-}
-
-// Helper to format currency
-function formatCurrency(value) {
-  return `$${Number(value).toFixed(2)}`;
-}
-
-// Status badge component
-function StatusBadge({ status }) {
-  const className = `status-badge status-${status.toLowerCase()}`;
-  return <span className={className}>{status}</span>;
-}
+const STATUS_ORDER = ['PLACED', 'ACCEPTED', 'PREPARING', 'READY', 'SERVED', 'CANCELLED'];
 
 export default function DashboardPage() {
+  useDocumentTitle('Dashboard');
+  const { user } = useAuth();
+  const toast = useToast();
   const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [late, setLate] = useState(0);
+  const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [showTable, setShowTable] = useState(false);
 
   useEffect(() => {
-    async function load() {
-      setLoading(true);
-      setError(null);
-      try {
-        const dashboard = await fetchDashboard();
-        setData(dashboard);
-      } catch (err) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
+    fetchDashboard().then(setData).catch((e) => setError(e.message || 'Could not load the dashboard.'));
+    fetchAlerts().then((r) => setLate(r.count)).catch(() => {});
   }, []);
 
-  if (loading) return <p className="muted">Loading dashboard…</p>;
+  const exportCsv = async () => {
+    setExporting(true);
+    try {
+      const csv = await fetchTodaysOrdersCsv();
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      toast("Today's orders downloaded as CSV");
+    } catch (err) {
+      toast(`Export failed: ${err.message}. Please try again.`, { type: 'error', duration: 7000 });
+    } finally {
+      setExporting(false);
+    }
+  };
 
-  if (error) return <div className="error">{error}</div>;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+
+  if (error) return <Banner type="error">{error}</Banner>;
+
+  const head = (
+    <div className="page-head">
+      <div>
+        <h1>{greet}, {user?.name?.split(' ')[0]}</h1>
+        <p className="sub">Here's how service is going today.</p>
+      </div>
+      <Button className="btn" loading={exporting} onClick={exportCsv}><Icon name="download" size={18} /> Export today (CSV)</Button>
+    </div>
+  );
+
+  if (!data) {
+    return (
+      <>
+        {head}
+        <div className="kpis">{[1, 2, 3, 4].map((i) => <Skeleton key={i} h={92} />)}</div>
+        <Skeleton h={260} />
+      </>
+    );
+  }
 
   const { open_orders, placed_today, served_today, revenue_today, status_breakdown, waiter_breakdown, chart_14d } = data;
+  const statusMax = Math.max(1, ...Object.values(status_breakdown));
+  const waiters = Object.entries(waiter_breakdown).sort((a, b) => b[1] - a[1]);
+  const waiterMax = Math.max(1, ...waiters.map(([, n]) => n));
+  const chartMax = Math.max(1, ...chart_14d.map((d) => d.served));
+  const rev14 = chart_14d.reduce((s, d) => s + Number(d.revenue), 0);
+
+  const kpis = [
+    { label: 'Open orders', value: open_orders, icon: 'fire', to: '/board' },
+    { label: 'Placed today', value: placed_today, icon: 'orders', to: '/orders' },
+    { label: 'Served today', value: served_today, icon: 'checkCircle', to: '/orders?status=SERVED' },
+    { label: 'Revenue today', value: money(revenue_today), icon: 'money' },
+  ];
 
   return (
-    <div>
-      {/* Headline Metrics */}
-      <div className="card">
-        <h2>Dashboard</h2>
-        <div style={{ display: 'grid', gap: '16px' }}>
-          {/* Metric tiles row */}
-          <div style={{ display: 'grid', gap: '12px', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
-            <div className="metric-tile">
-              <div className="metric-value">{open_orders}</div>
-              <div className="metric-label">Open Orders</div>
+    <>
+      {head}
+
+      {late > 0 && (
+        <Banner type="error">
+          <b>{late} order{late > 1 ? 's are' : ' is'} running late</b> (waiting over 30 minutes).{' '}
+          <Link to="/alerts">See late orders</Link> or <Link to="/board">open the kitchen board</Link>.
+        </Banner>
+      )}
+
+      <div className="kpis">
+        {kpis.map((k) => {
+          const inner = (
+            <>
+              <span className="kpi-icon"><Icon name={k.icon} size={24} /></span>
+              <div>
+                <div className="kpi-value num">{k.value}</div>
+                <div className="kpi-label">{k.label}{k.to && ' →'}</div>
+              </div>
+            </>
+          );
+          return k.to
+            ? <Link key={k.label} to={k.to} className="card kpi">{inner}</Link>
+            : <div key={k.label} className="card kpi">{inner}</div>;
+        })}
+      </div>
+
+      <div className="two-col">
+        <div className="card">
+          <div className="card-head"><h2>Orders by status</h2><span className="hint">Click a bar to see those orders</span></div>
+          {STATUS_ORDER.filter((s) => s in status_breakdown).map((s) => (
+            <Link key={s} to={`/orders?status=${s}`} className="bar-row" aria-label={`${status_breakdown[s]} ${statusLabel(s)} orders`}>
+              <span className={`status st-${s.toLowerCase()}`} style={{ justifySelf: 'start' }}>{statusLabel(s)}</span>
+              <span className="bar-track"><span className="bar-fill" style={{ width: `${(status_breakdown[s] / statusMax) * 100}%`, background: `var(--st-${s.toLowerCase()})` }} /></span>
+              <b className="num" style={{ textAlign: 'right' }}>{status_breakdown[s]}</b>
+            </Link>
+          ))}
+        </div>
+
+        <div className="card">
+          <div className="card-head"><h2>Orders per waiter today</h2></div>
+          {waiters.length === 0 ? <p className="muted">No orders yet today.</p> : waiters.map(([name, n]) => (
+            <div key={name} className="bar-row">
+              <span className="nowrap" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+              <span className="bar-track"><span className="bar-fill" style={{ width: `${(n / waiterMax) * 100}%` }} /></span>
+              <b className="num" style={{ textAlign: 'right' }}>{n}</b>
             </div>
-            <div className="metric-tile">
-              <div className="metric-value">{placed_today}</div>
-              <div className="metric-label">Placed Today</div>
-            </div>
-            <div className="metric-tile">
-              <div className="metric-value">{served_today}</div>
-              <div className="metric-label">Served Today</div>
-            </div>
-            <div className="metric-tile">
-              <div className="metric-value">{formatCurrency(revenue_today)}</div>
-              <div className="metric-label">Revenue Today</div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* Status Breakdown */}
-      <div className="card">
-        <h3>Status Breakdown</h3>
-        <table>
-          <tbody>
-            {Object.entries(status_breakdown).map(([status, count]) => (
-              <tr key={status}>
-                <td><StatusBadge status={status} /> {status}</td>
-                <td style={{ textAlign: 'right' }}>{count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="card" style={{ marginTop: 16 }}>
+        <div className="card-head">
+          <div>
+            <h2>Orders served, last 14 days</h2>
+            <p className="hint">{chart_14d.reduce((s, d) => s + d.served, 0)} orders · {money(rev14)} revenue</p>
+          </div>
+          <button className="btn btn-ghost btn-sm" onClick={() => setShowTable((s) => !s)} aria-pressed={showTable}>
+            {showTable ? 'Show chart' : 'Show as table'}
+          </button>
+        </div>
+        {showTable ? (
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Date</th><th className="right">Orders</th><th className="right">Revenue</th></tr></thead>
+              <tbody>
+                {chart_14d.map((d) => (
+                  <tr key={d.date}><td>{d.date}</td><td className="right num">{d.served}</td><td className="right num">{money(d.revenue)}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <>
+            <div className="chart" role="img" aria-label="Bar chart of orders served per day for the last 14 days">
+              {chart_14d.map((d) => (
+                <div key={d.date} className="col" title={`${d.date}: ${d.served} orders, ${money(d.revenue)}`}>
+                  {d.served > 0 && <span className="v">{d.served}</span>}
+                  <span className={`b${d.served === 0 ? ' zero' : ''}`} style={{ height: `${(d.served / chartMax) * 85}%` }} />
+                </div>
+              ))}
+            </div>
+            <div className="chart-labels" aria-hidden="true">
+              {chart_14d.map((d) => (
+                <span key={d.date}>{new Date(`${d.date}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</span>
+              ))}
+            </div>
+          </>
+        )}
       </div>
-
-      {/* Waiter Breakdown */}
-      <div className="card">
-        <h3>Waiter Breakdown (Today)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Waiter</th>
-              <th style={{ textAlign: 'right' }}>Orders</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.entries(waiter_breakdown).map(([name, count]) => (
-              <tr key={name}>
-                <td>{name}</td>
-                <td style={{ textAlign: 'right' }}>{count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* 14-Day Chart (labeled table) */}
-      <div className="card">
-        <h3>Orders Served (Last 14 Days)</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Date</th>
-              <th style={{ textAlign: 'right' }}>Orders</th>
-              <th style={{ textAlign: 'right' }}>Revenue</th>
-            </tr>
-          </thead>
-          <tbody>
-            {chart_14d.map((day) => (
-              <tr key={day.date}>
-                <td>{day.date}</td>
-                <td style={{ textAlign: 'right' }}>{day.served}</td>
-                <td style={{ textAlign: 'right' }}>{formatCurrency(day.revenue)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* CSV Export */}
-      <div className="card">
-        <h3>Exports</h3>
-        <button
-          className="primary"
-          onClick={async () => {
-            try {
-              const csv = await fetchTodaysOrdersCsv();
-              const blob = new Blob([csv], { type: 'text/csv' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              const today = new Date();
-              a.download = `orders-${formatDate(today)}.csv`;
-              document.body.appendChild(a);
-              a.click();
-              URL.revokeObjectURL(url);
-              document.body.removeChild(a);
-            } catch (err) {
-              alert('Export failed: ' + err.message);
-            }
-          }}
-        >
-          Download Today's Orders (CSV)
-        </button>
-      </div>
-    </div>
+    </>
   );
 }

@@ -6,6 +6,7 @@ const createMenuItem = Joi.object({
   name: Joi.string().trim().min(1).max(255).required(),
   price: Joi.number().min(0).required(),
   is_available: Joi.boolean().optional(),
+  category: Joi.string().trim().min(1).max(50).optional(),
 });
 
 // Single-item update (any subset)
@@ -14,6 +15,7 @@ const updateMenuItem = Joi.object({
   price: Joi.number().min(0).optional(),
   is_available: Joi.boolean().optional(),
   is_archived: Joi.boolean().optional(),
+  category: Joi.string().trim().min(1).max(50).optional(),
 }).min(1); // at least one field
 
 // Bulk update — at least one of price or is_available, list of ids

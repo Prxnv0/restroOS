@@ -1,5 +1,4 @@
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
+import { Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginPage from './pages/LoginPage';
 import OrdersPage from './pages/OrdersPage';
@@ -8,133 +7,51 @@ import NewOrderPage from './pages/NewOrderPage';
 import MenuPage from './pages/MenuPage';
 import DashboardPage from './pages/DashboardPage';
 import AlertsPage from './pages/AlertsPage';
-import { ProtectedRoute } from './components/ProtectedRoute';
-import { fetchAlerts } from './api';
+import KitchenBoardPage from './pages/KitchenBoardPage';
+import { ProtectedRoute, homeFor } from './components/ProtectedRoute';
+import { ToastProvider, useDocumentTitle } from './components/ui';
 import './styles.css';
 
-function NavLinks() {
-  const { isAuthenticated, isManager, user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [alertCount, setAlertCount] = useState(0);
+// Role-aware landing page: managers start on the dashboard, waiters on their orders.
+// (v1 tried this but rendered a function as a child, so everyone landed on /orders.)
+function Home() {
+  const { user, loading, isAuthenticated } = useAuth();
+  if (loading) return null;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return <Navigate to={homeFor(user)} replace />;
+}
 
-  useEffect(() => {
-    async function loadAlerts() {
-      try {
-        const result = await fetchAlerts();
-        setAlertCount(result.count);
-      } catch (_) {
-        // Silently ignore — alerts badge is non-critical
-      }
-    }
-    loadAlerts();
-    // Refresh every 30 seconds
-    const interval = setInterval(loadAlerts, 30000);
-    return () => clearInterval(interval);
-  }, []);
-
-  if (!isAuthenticated) return null;
-
+function NotFound() {
+  useDocumentTitle('Page not found');
   return (
-    <>
-      <nav className="nav-links">
-        <button onClick={() => navigate('/orders')}>Orders</button>
-        <button onClick={() => navigate('/orders/new')}>+ New</button>
-        {isManager && (
-          <>
-            <button onClick={() => navigate('/menu')}>Menu</button>
-            <button onClick={() => navigate('/dashboard')}>Dashboard</button>
-            <button onClick={() => navigate('/alerts')}>
-              Alerts
-              {alertCount > 0 && <span className="nav-badge">{alertCount}</span>}
-            </button>
-          </>
-        )}
-      </nav>
-      <div className="user-info">
-        {user?.name} ({user?.role}){' '}
-        <button onClick={logout}>Logout</button>
-      </div>
-    </>
+    <div className="notfound">
+      <div className="big">404</div>
+      <h2>We couldn't find that page</h2>
+      <p className="muted" style={{ marginTop: 8 }}>The link may be old, or the page may have moved.</p>
+      <Link to="/" className="btn btn-primary" style={{ marginTop: 20 }}>Go to home</Link>
+    </div>
   );
 }
 
-// Milestone 4: Real nav links, orders with new-order creation.
+const guard = (el, roles) => <ProtectedRoute allowedRoles={roles}>{el}</ProtectedRoute>;
+
 export default function App() {
   return (
     <AuthProvider>
-      <div className="app">
-        <header className="app-header">
-          <nav className="app-nav">
-            <NavLinks />
-          </nav>
-        </header>
-        <main>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route
-              path="/"
-              element={
-                <ProtectedRoute>
-                  {() => {
-                    const { isManager } = useAuth();
-                    const target = isManager ? '/dashboard' : '/orders';
-                    return <Navigate to={target} replace />;
-                  }}
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/orders"
-              element={
-                <ProtectedRoute>
-                  <OrdersPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/orders/new"
-              element={
-                <ProtectedRoute>
-                  <NewOrderPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/orders/:id"
-              element={
-                <ProtectedRoute>
-                  <OrderDetailPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/menu"
-              element={
-                <ProtectedRoute allowedRoles={['MANAGER']}>
-                  <MenuPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['MANAGER']}>
-                  <DashboardPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/alerts"
-              element={
-                <ProtectedRoute>
-                  <AlertsPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<p>Not found.</p>} />
-          </Routes>
-        </main>
-      </div>
+      <ToastProvider>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/orders" element={guard(<OrdersPage />)} />
+          <Route path="/orders/new" element={guard(<NewOrderPage />)} />
+          <Route path="/orders/:id" element={guard(<OrderDetailPage />)} />
+          <Route path="/board" element={guard(<KitchenBoardPage />)} />
+          <Route path="/menu" element={guard(<MenuPage />, ['MANAGER'])} />
+          <Route path="/dashboard" element={guard(<DashboardPage />, ['MANAGER'])} />
+          <Route path="/alerts" element={guard(<AlertsPage />)} />
+          <Route path="*" element={guard(<NotFound />)} />
+        </Routes>
+      </ToastProvider>
     </AuthProvider>
   );
 }

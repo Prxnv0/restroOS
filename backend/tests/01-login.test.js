@@ -22,7 +22,7 @@ describe('POST /api/auth/login', () => {
   it('returns 200 + user for valid manager credentials', async () => {
     const res = await supertest(app)
       .post('/api/auth/login')
-      .send({ email: 'manager@busy-demo.com', password: 'Demo123!' })
+      .send({ email: 'manager@busy-demo.com', password: 'password123' })
       .expect(200);
 
     expect(res.body.user).toBeDefined();
@@ -37,7 +37,7 @@ describe('POST /api/auth/login', () => {
   it('returns 200 + user for valid waiter credentials', async () => {
     const res = await supertest(app)
       .post('/api/auth/login')
-      .send({ email: 'waiter1@busy-demo.com', password: 'Demo123!' })
+      .send({ email: 'waiter1@busy-demo.com', password: 'password123' })
       .expect(200);
 
     expect(res.body.user.role).toBe('WAITER');
@@ -68,7 +68,7 @@ describe('POST /api/auth/login', () => {
   it('returns 400 for missing email', async () => {
     const res = await supertest(app)
       .post('/api/auth/login')
-      .send({ password: 'Demo123!' })
+      .send({ password: 'password123' })
       .expect(400);
 
     expect(res.body.error).toBe('BAD_REQUEST');
@@ -97,7 +97,7 @@ describe('POST /api/auth/login', () => {
   it('returns 400 for invalid email format', async () => {
     const res = await supertest(app)
       .post('/api/auth/login')
-      .send({ email: 'not-an-email', password: 'Demo123!' })
+      .send({ email: 'not-an-email', password: 'password123' })
       .expect(400);
 
     expect(res.body.error).toBe('BAD_REQUEST');

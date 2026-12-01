@@ -1,110 +1,89 @@
+// Late orders (slow-order alerts).
+// v1: titled "Alerts", identified each order by a truncated UUID
+// ("Order 3f9a2c1d"), had no link to the order, and a red "Dismiss" button
+// with no explanation of what dismissing does.
+// v2: plain-language title, table number first, waiting time, a direct
+// "Open order" action and a clear note on when a dismissed alert comes back.
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { fetchAlerts, dismissAlert } from '../api';
+import Icon from '../components/Icon';
+import { AgePill, Banner, Button, EmptyState, SkeletonRows, StatusBadge, useToast, useDocumentTitle } from '../components/ui';
+import { timeAgo, LATE_MINUTES } from '../lib/format';
 
 export default function AlertsPage() {
-  const [data, setData] = useState({ alerts: [], count: 0 });
+  useDocumentTitle('Late orders');
+  const toast = useToast();
+  const [alerts, setAlerts] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [dismissing, setDismissing] = useState(new Set());
+  const [error, setError] = useState('');
+  const [dismissing, setDismissing] = useState('');
 
-  async function load() {
-    setLoading(true);
-    setError(null);
+  const load = () => fetchAlerts()
+    .then((r) => { setAlerts(r.alerts.sort((a, b) => b.age_minutes - a.age_minutes)); setError(''); })
+    .catch((e) => setError(e.message || 'Could not load late orders.'))
+    .finally(() => setLoading(false));
+
+  useEffect(() => { load(); }, []);
+
+  const dismiss = async (a) => {
+    setDismissing(a.id);
     try {
-      const result = await fetchAlerts();
-      setData(result);
+      await dismissAlert(a.id);
+      setAlerts((list) => list.filter((x) => x.id !== a.id));
+      toast(`Hidden for now. Table ${a.table_number} will show again if it's still waiting in ${LATE_MINUTES} min.`);
     } catch (err) {
-      setError(err.message);
+      toast(err.message || 'Could not dismiss', { type: 'error' });
     } finally {
-      setLoading(false);
+      setDismissing('');
     }
-  }
-
-  useEffect(() => {
-    load();
-  }, []);
-
-  async function handleDismiss(alertId) {
-    setDismissing((prev) => new Set([...prev, alertId]));
-    try {
-      await dismissAlert(alertId);
-      // Optimistically remove from list
-      setData((prev) => ({
-        ...prev,
-        alerts: prev.alerts.filter((a) => a.id !== alertId),
-        count: prev.count - 1,
-      }));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setDismissing((prev) => {
-        const next = new Set(prev);
-        next.delete(alertId);
-        return next;
-      });
-    }
-  }
-
-  if (loading) return <p className="muted">Loading alerts…</p>;
-
-  if (error) return <div className="error">{error}</div>;
-
-  const { alerts, count } = data;
+  };
 
   return (
-    <div>
-      <div className="card">
-        <h2>Alerts <span className="muted">({count})</span></h2>
-
-        {alerts.length === 0 && (
-          <p className="muted">No active slow-order alerts.</p>
-        )}
-
-        {alerts.map((alert) => (
-          <div
-            key={alert.id}
-            className="alert-row"
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '12px 0',
-              borderBottom: '1px solid #e5e5e5',
-            }}
-          >
-            <div style={{ flex: 1 }}>
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                <strong>Order {alert.order_id.slice(0, 8)}</strong>
-                <span>Table: {alert.table_number}</span>
-                <span>
-                  <StatusBadge status={alert.status} />
-                </span>
-                <span className="muted">Age: {alert.age_minutes} min</span>
-                {alert.last_dismissed_at && (
-                  <span className="muted">
-                    Last dismissed: {new Date(alert.last_dismissed_at).toLocaleString()}
-                  </span>
-                )}
-              </div>
-              <div className="muted" style={{ fontSize: '12px' }}>
-                Triggered: {new Date(alert.triggered_at).toLocaleString()}
-              </div>
-            </div>
-            <button
-              className="danger"
-              disabled={dismissing.has(alert.id)}
-              onClick={() => handleDismiss(alert.id)}
-            >
-              {dismissing.has(alert.id) ? 'Dismissing…' : 'Dismiss'}
-            </button>
-          </div>
-        ))}
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Late orders</h1>
+          <p className="sub">Orders still not ready after {LATE_MINUTES} minutes, longest wait first.</p>
+        </div>
+        <Link to="/board" className="btn"><Icon name="board" size={18} /> Kitchen board</Link>
       </div>
-    </div>
-  );
-}
 
-function StatusBadge({ status }) {
-  const className = `status-badge status-${status.toLowerCase()}`;
-  return <span className={className}>{status}</span>;
+      {error && <Banner type="error">{error}</Banner>}
+
+      <div className="card">
+        {loading ? <SkeletonRows rows={3} /> : alerts.length === 0 ? (
+          <EmptyState icon="checkCircle" title="Nothing is running late">
+            Every open order has been waiting less than {LATE_MINUTES} minutes.
+          </EmptyState>
+        ) : (
+          <>
+            <p className="hint" style={{ marginBottom: 12 }}>
+              <Icon name="info" size={14} /> "Not now" hides an alert for {LATE_MINUTES} minutes. If the order is still waiting after that, it comes back.
+            </p>
+            {alerts.map((a) => (
+              <div key={a.id} className="alert-card">
+                <span className="table-tile" style={{ background: 'var(--danger-soft)', color: 'var(--danger)' }}>{a.table_number}</span>
+                <div style={{ flex: '1 1 220px' }}>
+                  <div className="row" style={{ gap: 8 }}>
+                    <b style={{ fontSize: '1.05rem' }}>Table {a.table_number}</b>
+                    <StatusBadge status={a.status} />
+                    <AgePill minutes={a.age_minutes} />
+                  </div>
+                  <div className="hint" style={{ marginTop: 4 }}>
+                    Flagged {timeAgo(a.triggered_at)}
+                    {a.last_dismissed_at && <> · last hidden {timeAgo(a.last_dismissed_at)}</>}
+                  </div>
+                </div>
+                <div className="row">
+                  <Button className="btn-ghost btn-sm" loading={dismissing === a.id} onClick={() => dismiss(a)}>Not now</Button>
+                  <Link to={`/orders/${a.order_id}`} className="btn btn-primary btn-sm">Open order <Icon name="arrowRight" size={16} /></Link>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </>
+  );
 }

@@ -61,18 +61,24 @@ async function main() {
   // ── Menu items ─────────────────────────────────────────────────────
   const menuItems = await Promise.all(
     [
-      { name: 'Classic Burger', price: 12.5, available: true },
-      { name: 'Truffle Fries', price: 5.5, available: true },
-      { name: 'Caesar Salad', price: 8.0, available: true },
-      { name: 'Grilled Salmon', price: 18.0, available: true },
-      { name: 'Mushroom Risotto', price: 14.0, available: false }, // unavailable
-      { name: 'Tiramisu', price: 7.5, available: true },
+      { name: 'Classic Burger', price: 12.5, available: true, category: 'Mains' },
+      { name: 'Truffle Fries', price: 5.5, available: true, category: 'Sides' },
+      { name: 'Caesar Salad', price: 8.0, available: true, category: 'Starters' },
+      { name: 'Grilled Salmon', price: 18.0, available: true, category: 'Mains' },
+      { name: 'Mushroom Risotto', price: 14.0, available: false, category: 'Mains' }, // unavailable
+      { name: 'Tiramisu', price: 7.5, available: true, category: 'Desserts' },
+      // v2 additions (appended so the index-based references below are unchanged)
+      { name: 'Garlic Bread', price: 4.5, available: true, category: 'Starters' },
+      { name: 'Fresh Lime Soda', price: 3.0, available: true, category: 'Drinks' },
+      { name: 'Iced Coffee', price: 4.0, available: true, category: 'Drinks' },
+      { name: 'Chocolate Brownie', price: 6.0, available: true, category: 'Desserts' },
     ].map((m) =>
       prisma.menuItem.create({
         data: {
           name: m.name,
           price: m.price,
           isAvailable: m.available,
+          category: m.category,
           isArchived: false,
         },
       })

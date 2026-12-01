@@ -20,11 +20,11 @@ process.env.FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5
 const app = require('../src/index');
 const prisma = require('../src/db');
 
-// Demo credentials seeded by prisma/seed.js
+// Demo credentials seeded by prisma/seed.js (password must match the seed)
 const CREDENTIALS = {
-  manager: { email: 'manager@busy-demo.com', password: 'Demo123!' },
-  waiter1: { email: 'waiter1@busy-demo.com', password: 'Demo123!' },
-  waiter2: { email: 'waiter2@busy-demo.com', password: 'Demo123!' },
+  manager: { email: 'manager@busy-demo.com', password: 'password123' },
+  waiter1: { email: 'waiter1@busy-demo.com', password: 'password123' },
+  waiter2: { email: 'waiter2@busy-demo.com', password: 'password123' },
 };
 
 /**

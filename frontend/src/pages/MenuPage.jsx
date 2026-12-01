@@ -1,369 +1,269 @@
-import { useState, useEffect, useCallback } from 'react';
-import {
-  fetchMenu,
-  createMenuItem,
-  updateMenuItem,
-  bulkUpdateMenuItems,
-} from '../api';
-import { useAuth } from '../context/AuthContext';
+// Menu management (manager).
+// v1: one flat table with "Yes/No" text for availability, an inline edit form
+// that replaced the row, and bulk errors listed by 8-char UUIDs.
+// v2: grouped by category, search, one-tap availability switch, edit/add in a
+// dialog, a sticky bulk-action bar, and bulk results reported by item name.
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { fetchMenu, createMenuItem, updateMenuItem, bulkUpdateMenuItems } from '../api';
+import Icon from '../components/Icon';
+import { Banner, Button, ConfirmDialog, EmptyState, Modal, SkeletonRows, useToast, useDocumentTitle } from '../components/ui';
+import { money } from '../lib/format';
+
+const DEFAULT_CATS = ['Starters', 'Mains', 'Sides', 'Desserts', 'Drinks'];
 
 export default function MenuPage() {
-  const { isManager } = useAuth();
+  useDocumentTitle('Menu');
+  const toast = useToast();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-
-  // Selection state for bulk operations
-  const [selectedIds, setSelectedIds] = useState(new Set());
+  const [error, setError] = useState('');
+  const [q, setQ] = useState('');
+  const [selected, setSelected] = useState(new Set());
+  const [editing, setEditing] = useState(null);   // item or {} for new
   const [bulkPrice, setBulkPrice] = useState('');
-  const [bulkAvailable, setBulkAvailable] = useState('');
-  const [bulkResult, setBulkResult] = useState(null);
-  const [bulkSubmitting, setBulkSubmitting] = useState(false);
-
-  // New-item form state
-  const [showCreate, setShowCreate] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [newPrice, setNewPrice] = useState('');
-  const [newAvailable, setNewAvailable] = useState(true);
-  const [creating, setCreating] = useState(false);
-
-  // Edit state — track which item is being edited
-  const [editingId, setEditingId] = useState(null);
-  const [editName, setEditName] = useState('');
-  const [editPrice, setEditPrice] = useState('');
-  const [editAvailable, setEditAvailable] = useState(true);
-  const [editArchived, setEditArchived] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkReport, setBulkReport] = useState(null);
+  const [toggling, setToggling] = useState('');
 
   const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
     try {
       const { items } = await fetchMenu('all');
       setItems(items);
+      setError('');
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Could not load the menu.');
     } finally {
       setLoading(false);
     }
   }, []);
+  useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const categories = useMemo(
+    () => Array.from(new Set([...DEFAULT_CATS, ...items.map((i) => i.category || 'Mains')])),
+    [items],
+  );
+  const filtered = items.filter((i) => i.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const grouped = categories
+    .map((c) => ({ cat: c, list: filtered.filter((i) => (i.category || 'Mains') === c) }))
+    .filter((g) => g.list.length);
+  const unavailable = items.filter((i) => !i.isAvailable).length;
 
-  function toggleSelect(id) {
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  }
+  const toggle = (id) => setSelected((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const nameOf = (id) => items.find((i) => i.id === id)?.name || 'Item';
 
-  function toggleSelectAll() {
-    if (selectedIds.size === items.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(items.map((i) => i.id)));
-    }
-  }
-
-  async function handleCreate(e) {
-    e.preventDefault();
-    setError(null);
-    setCreating(true);
+  const toggleAvailable = async (item) => {
+    setToggling(item.id);
     try {
-      await createMenuItem({
-        name: newName.trim(),
-        price: parseFloat(newPrice),
-        is_available: newAvailable,
+      await updateMenuItem(item.id, { is_available: !item.isAvailable });
+      setItems((list) => list.map((i) => (i.id === item.id ? { ...i, isAvailable: !i.isAvailable } : i)));
+      toast(`${item.name} is now ${item.isAvailable ? 'hidden from waiters (sold out)' : 'available to order'}`, {
+        action: { label: 'Undo', onClick: () => updateMenuItem(item.id, { is_available: item.isAvailable }).then(load) },
       });
-      setNewName('');
-      setNewPrice('');
-      setNewAvailable(true);
-      setShowCreate(false);
-      await load();
     } catch (err) {
-      setError(err.message);
+      toast(err.message || 'Could not update', { type: 'error' });
     } finally {
-      setCreating(false);
+      setToggling('');
     }
-  }
+  };
 
-  function startEdit(item) {
-    setEditingId(item.id);
-    setEditName(item.name);
-    setEditPrice(String(item.price));
-    setEditAvailable(item.isAvailable);
-    setEditArchived(item.isArchived);
-  }
-
-  async function handleEditSave(e) {
-    e.preventDefault();
-    setError(null);
+  const bulk = async (data, label) => {
+    setBulkBusy(true);
+    setBulkReport(null);
     try {
-      await updateMenuItem(editingId, {
-        name: editName.trim(),
-        price: parseFloat(editPrice),
-        is_available: editAvailable,
-        is_archived: editArchived,
-      });
-      setEditingId(null);
-      await load();
-    } catch (err) {
-      setError(err.message);
-    }
-  }
-
-  async function handleBulkApply(e) {
-    e.preventDefault();
-    if (selectedIds.size === 0) return;
-    setBulkResult(null);
-    setError(null);
-    setBulkSubmitting(true);
-
-    const data = {};
-    if (bulkPrice !== '') data.price = parseFloat(bulkPrice);
-    if (bulkAvailable !== '') data.is_available = bulkAvailable === 'true';
-
-    if (Object.keys(data).length === 0) {
-      setError('Enter a price or availability to apply.');
-      setBulkSubmitting(false);
-      return;
-    }
-
-    try {
-      const result = await bulkUpdateMenuItems([...selectedIds], data);
-      setBulkResult(result);
+      const ids = [...selected];
+      const r = await bulkUpdateMenuItems(ids, data);
+      setBulkReport({ ...r, label });
+      if (r.rejected.length === 0) toast(`${label}: ${r.succeeded.length} item${r.succeeded.length !== 1 ? 's' : ''} updated`);
+      setSelected(new Set());
       setBulkPrice('');
-      setBulkAvailable('');
-      setSelectedIds(new Set());
       await load();
     } catch (err) {
-      setError(err.message);
+      toast(err.message || 'Bulk update failed', { type: 'error' });
     } finally {
-      setBulkSubmitting(false);
+      setBulkBusy(false);
     }
-  }
-
-  if (loading) return <p className="muted">Loading menu…</p>;
+  };
 
   return (
-    <div>
-      <div className="card">
-        <h2>Menu</h2>
-        {!isManager && (
-          <p className="muted">
-            You are viewing the menu. Manager access is required to add or change items.
-          </p>
-        )}
-
-        {error && <div className="error">{error}</div>}
-
-        {isManager && (
-          <div style={{ marginBottom: '12px' }}>
-            {!showCreate && (
-              <button className="primary" onClick={() => setShowCreate(true)}>
-                + Add menu item
-              </button>
-            )}
-            {showCreate && (
-              <form onSubmit={handleCreate} style={{ display: 'grid', gap: '8px', maxWidth: '400px' }}>
-                <div className="form-group">
-                  <label>Name</label>
-                  <input
-                    type="text"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Price</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    value={newPrice}
-                    onChange={(e) => setNewPrice(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={newAvailable}
-                      onChange={(e) => setNewAvailable(e.target.checked)}
-                    />
-                    {' '}Available
-                  </label>
-                </div>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button type="submit" className="primary" disabled={creating}>
-                    {creating ? 'Saving…' : 'Save'}
-                  </button>
-                  <button type="button" onClick={() => setShowCreate(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        )}
-
-        <table>
-          <thead>
-            <tr>
-              {isManager && (
-                <th style={{ width: '40px' }}>
-                  <input
-                    type="checkbox"
-                    checked={items.length > 0 && selectedIds.size === items.length}
-                    onChange={toggleSelectAll}
-                  />
-                </th>
-              )}
-              <th>Name</th>
-              <th>Price</th>
-              <th>Available</th>
-              <th>Archived</th>
-              {isManager && <th></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) =>
-              editingId === item.id ? (
-                <tr key={item.id}>
-                  <td colSpan={isManager ? 6 : 5}>
-                    <form onSubmit={handleEditSave} style={{ display: 'grid', gap: '8px' }}>
-                      <div className="form-group">
-                        <label>Name</label>
-                        <input
-                          type="text"
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label>Price</label>
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          value={editPrice}
-                          onChange={(e) => setEditPrice(e.target.value)}
-                          required
-                        />
-                      </div>
-                      <div className="form-group">
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={editAvailable}
-                            onChange={(e) => setEditAvailable(e.target.checked)}
-                          />
-                          {' '}Available
-                        </label>
-                      </div>
-                      <div className="form-group">
-                        <label>
-                          <input
-                            type="checkbox"
-                            checked={editArchived}
-                            onChange={(e) => setEditArchived(e.target.checked)}
-                          />
-                          {' '}Archived
-                        </label>
-                      </div>
-                      <div style={{ display: 'flex', gap: '8px' }}>
-                        <button type="submit" className="primary">Save</button>
-                        <button type="button" onClick={() => setEditingId(null)}>Cancel</button>
-                      </div>
-                    </form>
-                  </td>
-                </tr>
-              ) : (
-                <tr key={item.id}>
-                  {isManager && (
-                    <td>
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.has(item.id)}
-                        onChange={() => toggleSelect(item.id)}
-                      />
-                    </td>
-                  )}
-                  <td>{item.name}</td>
-                  <td>${Number(item.price).toFixed(2)}</td>
-                  <td>{item.isAvailable ? 'Yes' : 'No'}</td>
-                  <td>{item.isArchived ? 'Yes' : 'No'}</td>
-                  {isManager && (
-                    <td>
-                      <button onClick={() => startEdit(item)}>Edit</button>
-                    </td>
-                  )}
-                </tr>
-              )
-            )}
-          </tbody>
-        </table>
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Menu</h1>
+          <p className="sub">{items.length} dishes · {unavailable} sold out. Waiters only see dishes that are switched on.</p>
+        </div>
+        <button className="btn btn-primary btn-lg" onClick={() => setEditing({})}><Icon name="plus" /> Add dish</button>
       </div>
 
-      {isManager && selectedIds.size > 0 && (
-        <div className="card">
-          <h3>Bulk update ({selectedIds.size} selected)</h3>
-          <form onSubmit={handleBulkApply} style={{ display: 'grid', gap: '8px', maxWidth: '400px' }}>
-            <div className="form-group">
-              <label>New price (leave blank to skip)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={bulkPrice}
-                onChange={(e) => setBulkPrice(e.target.value)}
-                placeholder="e.g. 9.99"
-              />
-            </div>
-            <div className="form-group">
-              <label>Set availability (leave blank to skip)</label>
-              <select
-                value={bulkAvailable}
-                onChange={(e) => setBulkAvailable(e.target.value)}
-              >
-                <option value="">— keep current —</option>
-                <option value="true">Available</option>
-                <option value="false">Unavailable</option>
-              </select>
-            </div>
-            <button type="submit" className="primary" disabled={bulkSubmitting}>
-              {bulkSubmitting ? 'Applying…' : 'Apply to selected'}
-            </button>
-          </form>
+      {error && <Banner type="error">{error}</Banner>}
+      {bulkReport && bulkReport.rejected.length > 0 && (
+        <Banner type="warn" onClose={() => setBulkReport(null)}>
+          <b>{bulkReport.label}:</b> {bulkReport.succeeded.length} updated, {bulkReport.rejected.length} not updated.
+          <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+            {bulkReport.rejected.map((r) => <li key={r.id}><b>{nameOf(r.id)}</b>: {r.reason}</li>)}
+          </ul>
+        </Banner>
+      )}
 
-          {bulkResult && (
-            <div style={{ marginTop: '12px' }}>
-              <p>
-                <strong>{bulkResult.succeeded.length}</strong> succeeded,{' '}
-                <strong>{bulkResult.rejected.length}</strong> rejected.
-              </p>
-              {bulkResult.rejected.length > 0 && (
-                <div>
-                  <p className="muted">Rejected items:</p>
-                  <ul>
-                    {bulkResult.rejected.map((r) => (
-                      <li key={r.id}>
-                        <code>{r.id.slice(0, 8)}</code>: {r.reason}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+      <div className="card">
+        <div className="row" style={{ marginBottom: 6 }}>
+          <div className="input-icon" style={{ flex: '1 1 260px' }}>
+            <Icon name="search" size={18} />
+            <input className="input" type="search" placeholder="Search dishes" aria-label="Search dishes"
+              value={q} onChange={(e) => setQ(e.target.value)} />
+          </div>
+          {filtered.length > 0 && (
+            <label className="row" style={{ gap: 8, cursor: 'pointer' }}>
+              <input type="checkbox" className="check"
+                checked={filtered.length > 0 && filtered.every((i) => selected.has(i.id))}
+                onChange={(e) => setSelected(e.target.checked ? new Set(filtered.map((i) => i.id)) : new Set())} />
+              <span className="muted">Select all</span>
+            </label>
           )}
         </div>
+
+        {loading ? <SkeletonRows rows={6} /> : grouped.length === 0 ? (
+          <EmptyState icon="book" title={q ? `No dishes match "${q}"` : 'No dishes yet'}
+            action={!q && <button className="btn btn-primary" onClick={() => setEditing({})}>Add the first dish</button>} />
+        ) : grouped.map((g) => (
+          <div key={g.cat}>
+            <div className="cat-head">{g.cat} <span className="hint">({g.list.length})</span></div>
+            {g.list.map((i) => (
+              <div key={i.id} className={`menu-row${i.isAvailable ? '' : ' unavailable'}`}>
+                <input type="checkbox" className="check" aria-label={`Select ${i.name}`}
+                  checked={selected.has(i.id)} onChange={() => toggle(i.id)} />
+                <div className="mr-name" style={{ fontWeight: 600 }}>
+                  {i.name}
+                  {!i.isAvailable && <span className="hint" style={{ fontWeight: 500 }}> · sold out</span>}
+                </div>
+                <span className="mr-price num" style={{ fontWeight: 600 }}>{money(i.price)}</span>
+                <label className="switch" title="Available to order">
+                  <input type="checkbox" checked={i.isAvailable} disabled={toggling === i.id}
+                    onChange={() => toggleAvailable(i)} aria-label={`${i.name} available`} />
+                  <span className="track" />
+                  <span className="sr-only">{i.isAvailable ? 'Available' : 'Sold out'}</span>
+                </label>
+                <button className="icon-btn mr-edit" onClick={() => setEditing(i)} aria-label={`Edit ${i.name}`}>
+                  <Icon name="edit" size={18} />
+                </button>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      {selected.size > 0 && (
+        <div className="bulk-bar" role="region" aria-label="Bulk actions">
+          <b>{selected.size} selected</b>
+          <span className="spacer" />
+          <Button className="btn-sm" loading={bulkBusy} onClick={() => bulk({ is_available: true }, 'Mark available')}>Mark available</Button>
+          <Button className="btn-sm" loading={bulkBusy} onClick={() => bulk({ is_available: false }, 'Mark sold out')}>Mark sold out</Button>
+          <input className="input" type="number" step="0.01" min="0" placeholder="New price" aria-label="New price for selected"
+            value={bulkPrice} onChange={(e) => setBulkPrice(e.target.value)} />
+          <Button className="btn-sm btn-primary" disabled={bulkPrice === ''} loading={bulkBusy}
+            onClick={() => bulk({ price: parseFloat(bulkPrice) }, `Set price ${money(bulkPrice)}`)}>Set price</Button>
+          <button className="btn btn-sm btn-ghost" style={{ color: '#fff' }} onClick={() => setSelected(new Set())}>Clear</button>
+        </div>
       )}
-    </div>
+
+      {editing && (
+        <ItemDialog item={editing} categories={categories} onClose={() => setEditing(null)}
+          onSaved={(msg) => { setEditing(null); toast(msg); load(); }} />
+      )}
+    </>
+  );
+}
+
+function ItemDialog({ item, categories, onClose, onSaved }) {
+  const isNew = !item.id;
+  const [name, setName] = useState(item.name || '');
+  const [price, setPrice] = useState(item.price != null ? String(Number(item.price)) : '');
+  const [category, setCategory] = useState(item.category || 'Mains');
+  const [available, setAvailable] = useState(item.isAvailable ?? true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmArchive, setConfirmArchive] = useState(false);
+
+  const priceNum = parseFloat(price);
+  const nameErr = !name.trim() ? 'Enter a dish name' : '';
+  const priceErr = price === '' ? 'Enter a price' : Number.isNaN(priceNum) || priceNum < 0 ? 'Price must be 0 or more' : '';
+  const [touched, setTouched] = useState(false);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setTouched(true);
+    if (nameErr || priceErr) return;
+    setSaving(true);
+    setError('');
+    try {
+      const data = { name: name.trim(), price: priceNum, is_available: available, category };
+      if (isNew) await createMenuItem(data);
+      else await updateMenuItem(item.id, data);
+      onSaved(isNew ? `${name.trim()} added to the menu` : `${name.trim()} saved`);
+    } catch (err) {
+      setError(err.message || 'Could not save');
+      setSaving(false);
+    }
+  };
+
+  const archive = async () => {
+    setSaving(true);
+    try {
+      await updateMenuItem(item.id, { is_archived: true });
+      onSaved(`${item.name} archived. Past orders keep their prices.`);
+    } catch (err) {
+      setError(err.message || 'Could not archive');
+      setSaving(false);
+    }
+  };
+
+  if (confirmArchive) {
+    return (
+      <ConfirmDialog danger title={`Archive ${item.name}?`} confirmLabel="Archive dish" loading={saving}
+        body="It will be removed from the menu for everyone. Orders that already include it are not affected."
+        onConfirm={archive} onCancel={() => setConfirmArchive(false)} />
+    );
+  }
+
+  return (
+    <Modal title={isNew ? 'Add a dish' : `Edit ${item.name}`} onClose={onClose}>
+      <form onSubmit={save} noValidate style={{ marginTop: 12 }}>
+        {error && <Banner type="error">{error}</Banner>}
+        <div className="field">
+          <label htmlFor="d-name">Name</label>
+          <input id="d-name" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={255}
+            aria-invalid={touched && !!nameErr} aria-describedby="d-name-err" />
+          {touched && nameErr && <span id="d-name-err" className="field-error"><Icon name="alert" size={14} />{nameErr}</span>}
+        </div>
+        <div className="row" style={{ alignItems: 'flex-start' }}>
+          <div className="field" style={{ flex: 1 }}>
+            <label htmlFor="d-price">Price ($)</label>
+            <input id="d-price" className="input" type="number" inputMode="decimal" step="0.01" min="0" value={price}
+              onChange={(e) => setPrice(e.target.value)} aria-invalid={touched && !!priceErr} aria-describedby="d-price-err" />
+            {touched && priceErr && <span id="d-price-err" className="field-error"><Icon name="alert" size={14} />{priceErr}</span>}
+            {!isNew && <span className="hint">Changing the price only affects new orders.</span>}
+          </div>
+          <div className="field" style={{ flex: 1 }}>
+            <label htmlFor="d-cat">Category</label>
+            <input id="d-cat" className="input" list="cat-list" value={category} onChange={(e) => setCategory(e.target.value)} maxLength={50} />
+            <datalist id="cat-list">{categories.map((c) => <option key={c} value={c} />)}</datalist>
+          </div>
+        </div>
+        <label className="switch">
+          <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} />
+          <span className="track" /> Available to order
+        </label>
+        <div className="dialog-actions" style={{ justifyContent: 'space-between' }}>
+          {!isNew ? (
+            <button type="button" className="btn btn-ghost" style={{ color: 'var(--danger)' }} onClick={() => setConfirmArchive(true)}>
+              <Icon name="archive" size={16} /> Archive
+            </button>
+          ) : <span />}
+          <div className="row">
+            <button type="button" className="btn" onClick={onClose}>Cancel</button>
+            <Button type="submit" className="btn-primary" loading={saving}>{isNew ? 'Add dish' : 'Save changes'}</Button>
+          </div>
+        </div>
+      </form>
+    </Modal>
   );
 }

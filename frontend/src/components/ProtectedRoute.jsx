@@ -1,5 +1,10 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Layout from './Layout';
+
+export function homeFor(user) {
+  return user?.role === 'MANAGER' ? '/dashboard' : '/orders';
+}
 
 export function ProtectedRoute({ children, allowedRoles }) {
   const { loading, isAuthenticated, user } = useAuth();
@@ -7,19 +12,20 @@ export function ProtectedRoute({ children, allowedRoles }) {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', padding: '40px' }}>
-        <p className="muted">Loading…</p>
+      <div style={{ display: 'grid', placeItems: 'center', minHeight: '60vh', color: 'var(--brand)' }}>
+        <span className="spinner" aria-label="Loading" />
       </div>
     );
   }
 
   if (!isAuthenticated) {
+    // Remember where the user was going so login can send them back there.
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/orders" replace />;
+    return <Navigate to={homeFor(user)} replace />;
   }
 
-  return children;
+  return <Layout>{children}</Layout>;
 }

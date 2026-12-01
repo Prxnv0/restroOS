@@ -29,7 +29,7 @@ describe('GET /api/auth/me', () => {
     // Log in first to get the cookie
     await agent
       .post('/api/auth/login')
-      .send({ email: 'manager@busy-demo.com', password: 'Demo123!' })
+      .send({ email: 'manager@busy-demo.com', password: 'password123' })
       .expect(200);
 
     const res = await agent.get('/api/auth/me').expect(200);
@@ -48,7 +48,7 @@ describe('GET /api/auth/me', () => {
 
     await agent
       .post('/api/auth/login')
-      .send({ email: 'waiter1@busy-demo.com', password: 'Demo123!' })
+      .send({ email: 'waiter1@busy-demo.com', password: 'password123' })
       .expect(200);
 
     const res = await agent.get('/api/auth/me').expect(200);

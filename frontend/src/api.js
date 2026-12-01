@@ -175,6 +175,15 @@ export async function removeCollaborator(orderId, waiterId) {
   return api.delete(`/api/orders/${orderId}/collaborators/${waiterId}`);
 }
 
+// v2 (usability): staff list for pickers, and the kitchen board feed.
+export async function fetchWaiters() {
+  return api.get('/api/users/waiters');
+}
+
+export async function fetchBoard() {
+  return api.get('/api/orders/board');
+}
+
 // Dashboard helper (manager only) — returns headline metrics, breakdowns, 14-day chart.
 export async function fetchDashboard() {
   return api.get('/api/dashboard');
