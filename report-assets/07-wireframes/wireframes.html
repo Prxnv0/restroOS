@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Low-fidelity wireframes – Restaurant Orders v2</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: 'Segoe Print', 'Comic Sans MS', 'Segoe UI', sans-serif; color: #333; }
+  .sheet { width: max-content; margin: 24px auto; padding: 26px 30px 30px; background: #fff; }
+  .sheet > h1 { font-family: 'Segoe UI', Arial, sans-serif; font-size: 22px; margin: 0 0 4px; color: #1c1917; }
+  .sheet > p.cap { font-family: 'Segoe UI', Arial, sans-serif; margin: 0 0 18px; color: #57534e; font-size: 14px; max-width: 1100px; }
+  .frame { border: 2.5px solid #333; border-radius: 6px; background: #fff; position: relative; overflow: hidden; }
+  .desk { width: 1100px; height: 640px; display: grid; grid-template-columns: 170px 1fr; }
+  .phone { width: 300px; height: 600px; border-radius: 28px; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; }
+  .side { border-right: 2px solid #333; padding: 14px 10px; display: flex; flex-direction: column; gap: 8px; background: #f2f2f2; }
+  .main { padding: 18px 22px; display: flex; flex-direction: column; gap: 12px; }
+  .box { border: 2px solid #555; border-radius: 6px; padding: 8px 10px; background: #fff; font-size: 13px; }
+  .grey { background: #e6e6e6; border-color: #999; }
+  .dark { background: #555; color: #fff; border-color: #333; }
+  .line { height: 10px; background: #cfcfcf; border-radius: 5px; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .col { display: flex; flex-direction: column; gap: 8px; }
+  .grow { flex: 1; }
+  .btn { border: 2px solid #333; border-radius: 6px; padding: 6px 12px; font-size: 13px; text-align: center; background: #fff; white-space: nowrap; }
+  .btn.pri { background: #333; color: #fff; }
+  .chip { border: 1.5px solid #555; border-radius: 999px; padding: 2px 10px; font-size: 12px; }
+  .chip.on { background: #333; color: #fff; }
+  .x { position: relative; background: #eee; border: 2px solid #999; }
+  .x::before, .x::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 1px), #aaa, transparent calc(50% + 1px)); }
+  .x::after { background: linear-gradient(to top left, transparent calc(50% - 1px), #aaa, transparent calc(50% + 1px)); }
+  .note { position: absolute; font-family: 'Segoe UI', Arial, sans-serif; font-size: 12.5px; background: #fff7c2; border: 1px solid #e0c64a; padding: 5px 8px; border-radius: 4px; box-shadow: 2px 2px 0 rgba(0,0,0,.08); max-width: 210px; line-height: 1.35; color: #44403c; }
+  .note b { color: #c2410c; }
+  .num { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #c2410c; color: #fff; font-size: 11px; font-weight: 700; margin-right: 4px; font-family: 'Segoe UI', Arial; }
+  .grid-t { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .tbl { aspect-ratio: 1; border: 2px solid #555; border-radius: 8px; display: grid; place-items: center; font-size: 22px; font-weight: 700; }
+  .tbl.busy { background: #e6e6e6; }
+  .tbl.sel { border-width: 4px; }
+  .stepper { display: flex; align-items: center; }
+  .stepper span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #555; }
+  .stepper span.f { background: #333; }
+  .stepper i { flex: 1; height: 2px; background: #777; }
+  .cols4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex: 1; }
+  .kcol { background: #eee; border: 2px dashed #999; border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .lab { font-size: 11.5px; color: #666; }
+  .tabbar { margin-top: auto; border-top: 2px solid #333; display: grid; grid-template-columns: repeat(5, 1fr); padding-top: 6px; font-size: 10px; text-align: center; }
+</style>
+</head>
+<body>
+
+<!-- 1. Sign in -->
+<section class="sheet" id="wf-login">
+  <h1>WF-1 · Sign in</h1>
+  <p class="cap">Split layout: what the app does on the left, a short form on the right. Demo accounts are one tap instead of copied text.</p>
+  <div class="frame desk" style="grid-template-columns: 1fr 1fr;">
+    <div class="side" style="background:#555;color:#fff;justify-content:center;padding:40px;">
+      <div class="box dark" style="width:60px">LOGO</div>
+      <div style="font-size:26px;margin-top:30px">Headline: table → kitchen</div>
+      <div class="line" style="background:#888;width:80%"></div><div class="line" style="background:#888;width:65%"></div>
+      <div style="margin-top:20px" class="col"><div>• benefit 1</div><div>• benefit 2</div><div>• benefit 3</div></div>
+    </div>
+    <div class="main" style="justify-content:center;padding:60px 90px;">
+      <div style="font-size:24px">Welcome back</div>
+      <div class="lab">Email</div><div class="box" style="height:38px"></div>
+      <div class="lab">Password</div><div class="box row" style="height:38px"><span class="grow"></span><span class="lab">Show</span></div>
+      <div class="btn pri" style="padding:10px">Sign in</div>
+      <div class="lab" style="margin-top:14px">Demo accounts</div>
+      <div class="row"><div class="btn grow">Manager</div><div class="btn grow">Waiter</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Orders list -->
+<section class="sheet" id="wf-orders">
+  <h1>WF-2 · Orders list</h1>
+  <p class="cap">Sidebar with the current page highlighted. Search, waiter and date in one row; status as one-tap chips; sortable columns; waiting time on each open order.</p>
+  <div class="frame desk">
+    <div class="side">
+      <div class="box dark">LOGO</div>
+      <div class="box">Dashboard</div><div class="box dark">● All orders</div><div class="box">New order</div>
+      <div class="box">Kitchen board</div><div class="box">Menu</div><div class="box">Staff</div><div class="box">Late orders (2)</div>
+      <div style="margin-top:auto" class="col"><div class="box grey">Help ?</div><div class="box grey">Name · Role</div></div>
+    </div>
+    <div class="main">
+      <div class="row"><div style="font-size:24px" class="grow">All orders</div><div class="btn pri">+ New order</div></div>
+      <div class="row"><div class="box grow">🔍 Search table</div><div class="box" style="width:160px">All waiters ▾</div><div class="box" style="width:130px">Date</div></div>
+      <div class="row"><span class="chip on">All</span><span class="chip">Open</span><span class="chip">Placed</span><span class="chip">Accepted</span><span class="chip">Preparing</span><span class="chip">Ready</span><span class="chip">Served</span></div>
+      <div class="lab">Showing 1–20 of 34 · Clear filters</div>
+      <div class="box grey row" style="font-weight:700"><span style="width:120px">Table ▾</span><span style="width:120px">Status</span><span style="width:150px">Waiter</span><span style="width:60px">Items</span><span class="grow">Placed</span></div>
+      <div class="col">
+        <div class="box row"><b style="width:120px">Table 1</b><span class="chip" style="width:100px">● Placed</span><span style="width:150px;margin-left:20px">Jordan</span><span style="width:60px">2</span><span class="grow">40 min ago <span class="chip">⏱ 40 min</span></span>→</div>
+        <div class="box row"><b style="width:120px">Table 2</b><span class="chip" style="width:100px">● Accepted</span><span style="width:150px;margin-left:20px">Jordan</span><span style="width:60px">1</span><span class="grow">20 min ago</span>→</div>
+        <div class="box row"><b style="width:120px">Table 3</b><span class="chip" style="width:100px">● Preparing</span><span style="width:150px;margin-left:20px">Casey</span><span style="width:60px">1</span><span class="grow">30 min ago</span>→</div>
+        <div class="box row"><b style="width:120px">Table 5</b><span class="chip" style="width:100px">● Served</span><span style="width:150px;margin-left:20px">You</span><span style="width:60px">1</span><span class="grow">15 min ago</span>→</div>
+      </div>
+      <div class="row" style="margin-top:auto"><span class="lab grow">Page 1 of 2</span><div class="btn">← Previous</div><div class="btn">Next →</div></div>
+    </div>
+    <div class="note" style="right:16px;top:120px"><span class="num">1</span><b>Chips</b> replace the status dropdown. "Open" = not served yet.</div>
+    <div class="note" style="right:40px;top:480px"><span class="num">2</span>Waiting-time pill turns <b>red after 30 min</b>.</div>
+  </div>
+</section>
+
+<!-- 3. New order -->
+<section class="sheet" id="wf-new-order">
+  <h1>WF-3 · New order: choose the table</h1>
+  <p class="cap">Step 1 of 2. A floor grid of tables replaces the free-text box; busy tables are marked and warn before a second order is started.</p>
+  <div class="frame desk">
+    <div class="side">
+      <div class="box dark">LOGO</div><div class="box">My orders</div><div class="box dark">● New order</div><div class="box">Kitchen board</div><div class="box">Late orders</div>
+    </div>
+    <div class="main">
+      <div class="lab">← Orders</div>
+      <div style="font-size:24px">New order</div>
+      <div class="lab">Step 1 of 2: choose the table</div>
+      <div class="box grey">💡 Tip: tap the table where the guests are sitting… [Got it]</div>
+      <div class="box col">
+        <div class="row"><b class="grow">Which table?</b><span class="lab">● Free ● Open order</span></div>
+        <div class="grid-t">
+          <div class="tbl busy">1</div><div class="tbl busy">2</div><div class="tbl">3</div><div class="tbl busy sel">4</div><div class="tbl">5</div><div class="tbl">6</div>
+          <div class="tbl">7</div><div class="tbl">8</div><div class="tbl">9</div><div class="tbl">10</div><div class="tbl">11</div><div class="tbl" style="font-size:14px">+ Other</div>
+        </div>
+        <div class="box grey">⚠ Table 4 already has an open order (Ready) &nbsp; <span class="btn">Add to that order instead</span></div>
+        <div class="row"><span class="grow"></span><span class="lab">Cancel</span><div class="btn pri">Start order for table 4 →</div></div>
+      </div>
+    </div>
+    <div class="note" style="right:20px;top:350px;max-width:190px"><span class="num">3</span>Picking a busy table shows a <b>warning</b> instead of creating a duplicate order.</div>
+  </div>
+</section>
+
+<!-- 4. Order detail -->
+<section class="sheet" id="wf-order-detail">
+  <h1>WF-4 · Order detail</h1>
+  <p class="cap">Header with progress and one next action; menu and bill side by side; Activity, Notes and Team moved into tabs below.</p>
+  <div class="frame desk" style="height:720px">
+    <div class="side">
+      <div class="box dark">LOGO</div><div class="box dark">● My orders</div><div class="box">New order</div><div class="box">Kitchen board</div><div class="box">Late orders</div>
+    </div>
+    <div class="main">
+      <div class="box col">
+        <div class="row"><div class="box grey" style="width:50px;height:50px;display:grid;place-items:center;font-size:20px">9</div>
+          <div class="col grow"><div class="row"><b style="font-size:20px">Table 9</b><span class="chip">● Placed</span><span class="chip">⏱ 2 min</span></div><div class="lab">You · Placed 2 min ago · 3 items</div></div>
+          <span class="lab">Archive</span></div>
+        <div class="stepper"><span class="f"></span><i></i><span></span><i></i><span></span><i></i><span></span><i></i><span></span></div>
+        <div class="row lab"><span class="grow">Placed</span><span class="grow">Accepted</span><span class="grow">Preparing</span><span class="grow">Ready</span><span>Served</span></div>
+        <div class="row"><div class="btn pri">Accept order →</div><div class="btn">Cancel order</div></div>
+      </div>
+      <div class="row" style="align-items:stretch;flex:1">
+        <div class="box col grow" style="flex:1.4">
+          <b>Add dishes</b><div class="box">🔍 Search the menu</div>
+          <div class="row"><span class="chip on">All</span><span class="chip">Starters</span><span class="chip">Mains</span><span class="chip">Sides</span><span class="chip">Desserts</span><span class="chip">Drinks</span></div>
+          <div class="row"><div class="box grow" style="height:52px">Dish · $8</div><div class="box grow" style="height:52px;border-width:3px">Dish · $12 <b>(2)</b></div><div class="box grow" style="height:52px">Dish · $3</div></div>
+          <div class="row"><div class="box grow" style="height:52px">Dish</div><div class="box grow" style="height:52px">Dish</div><div class="box grow" style="height:52px">Dish</div></div>
+          <div class="box grey col"><b>Not sent yet</b><div class="row"><span class="grow">Classic Burger · "no onions"</span><span class="btn">− 2 +</span></div><div class="btn pri">➤ Send 3 items to kitchen · $28</div></div>
+        </div>
+        <div class="box col grow">
+          <b>Bill</b>
+          <div class="row"><b>2×</b><span class="grow">Classic Burger<br><span class="lab">"no onions"</span></span><span>$25</span><span>🗑</span></div>
+          <div class="row"><b>1×</b><span class="grow">Lime Soda</span><span>$3</span><span>🗑</span></div>
+          <div class="row" style="margin-top:auto;border-top:2px solid #333;padding-top:8px"><b class="grow">Total</b><b>$28.00</b></div>
+        </div>
+      </div>
+      <div class="box row"><span class="chip on">Activity 3</span><span class="chip">Notes 0</span><span class="chip">Team 1</span><span class="lab grow">… timeline of events …</span></div>
+    </div>
+    <div class="note" style="left:590px;top:160px;max-width:240px"><span class="num">4</span>Progress bar + <b>one verb button</b> for the next step.</div>
+    <div class="note" style="right:30px;top:470px;max-width:200px"><span class="num">5</span>← Tap dishes → <b>cart</b> → send once.</div>
+    <div class="note" style="right:30px;top:360px;max-width:200px"><span class="num">6</span>Bin icon opens a dialog with preset <b>reasons</b>.</div>
+  </div>
+</section>
+
+<!-- 5. Kitchen board -->
+<section class="sheet" id="wf-board">
+  <h1>WF-5 · Kitchen board (new)</h1>
+  <p class="cap">For the kitchen tablet: one column per stage, oldest first, readable from a distance, with a single button per card to move it on.</p>
+  <div class="frame desk">
+    <div class="side">
+      <div class="box dark">LOGO</div><div class="box">Orders</div><div class="box">New order</div><div class="box dark">● Kitchen board</div><div class="box">Late orders</div>
+    </div>
+    <div class="main">
+      <div class="row"><div class="col grow"><span style="font-size:24px">Kitchen board</span><span class="lab">Updates every 20 s · last updated 8:20:05</span></div><div class="btn">↻ Refresh</div><div class="btn pri">+ New order</div></div>
+      <div class="box grey">⚠ 2 orders have been waiting more than 30 minutes</div>
+      <div class="cols4">
+        <div class="kcol"><b>● Placed (1)</b><div class="box col" style="border-left:6px solid #333"><div class="row"><b class="grow">Table 1</b><span class="chip">⏱ 43m</span></div><span class="lab">Jordan</span><span>2× Burger</span><span>1× Fries <i class="lab">"no salt"</i></span><div class="btn">Accept order →</div></div></div>
+        <div class="kcol"><b>● Accepted (2)</b><div class="box col"><div class="row"><b class="grow">Table 2</b><span class="chip">⏱ 23m</span></div><span>1× Caesar Salad</span><div class="btn">Start preparing →</div></div><div class="box col"><div class="row"><b class="grow">Table 9</b><span class="chip">⏱ 1m</span></div><span>2× Burger</span><div class="btn">Start preparing →</div></div></div>
+        <div class="kcol"><b>● Preparing (1)</b><div class="box col" style="border-left:6px solid #333"><div class="row"><b class="grow">Table 3</b><span class="chip">⏱ 33m</span></div><span>1× Salmon</span><div class="btn">Mark ready →</div></div></div>
+        <div class="kcol"><b>● Ready (1)</b><div class="box col"><div class="row"><b class="grow">Table 4</b><span class="chip">⏱ 28m</span></div><span>1× Burger</span><div class="btn">Mark served →</div></div></div>
+      </div>
+    </div>
+    <div class="note" style="right:20px;bottom:24px"><span class="num">7</span>Thick left edge = <b>late</b> (30+ min).</div>
+  </div>
+</section>
+
+<!-- 6. Staff -->
+<section class="sheet" id="wf-staff">
+  <h1>WF-6 · Staff (new, manager only)</h1>
+  <p class="cap">List of staff with status; "Add waiter" opens a short form and then shows a one-time temporary password to hand over.</p>
+  <div class="row" style="align-items:flex-start;gap:24px">
+    <div class="frame desk" style="width:760px">
+      <div class="side"><div class="box dark">LOGO</div><div class="box">Dashboard</div><div class="box">Menu</div><div class="box dark">● Staff</div></div>
+      <div class="main">
+        <div class="row"><span style="font-size:24px" class="grow">Staff</span><div class="btn pri">+ Add waiter</div></div>
+        <div class="box row"><div class="box grey" style="border-radius:50%;width:36px;height:36px"></div><div class="col grow"><b>Alex Manager (you) <span class="chip">Manager</span></b><span class="lab">email</span></div></div>
+        <div class="box row"><div class="box grey" style="border-radius:50%;width:36px;height:36px"></div><div class="col grow"><b>Jordan Waiter <span class="chip">Waiter</span></b><span class="lab">email · 4 open orders</span></div><span class="lab">↻ Reset password</span><div class="btn">Deactivate</div></div>
+        <div class="box row"><div class="box grey" style="border-radius:50%;width:36px;height:36px"></div><div class="col grow"><b>Sam Patel <span class="chip">Waiter</span> <span class="chip">Waiting for first sign-in</span></b><span class="lab">email</span></div><span class="lab">↻ Reset password</span><div class="btn">Deactivate</div></div>
+        <div class="lab">☐ Show deactivated (1)</div>
+      </div>
+    </div>
+    <div class="col" style="gap:20px">
+      <div class="frame" style="width:300px;padding:16px" >
+        <b>Add a waiter</b>
+        <div class="lab" style="margin-top:10px">Full name</div><div class="box" style="height:32px"></div>
+        <div class="lab" style="margin-top:6px">Email</div><div class="box" style="height:32px"></div>
+        <div class="row" style="margin-top:12px;justify-content:flex-end"><div class="btn">Cancel</div><div class="btn pri">Add waiter</div></div>
+      </div>
+      <div class="frame" style="width:300px;padding:16px">
+        <b>Sam Patel has been added</b>
+        <div class="box grey" style="margin-top:10px">✓ Give these details to Sam</div>
+        <div class="lab" style="margin-top:8px">Email</div><div class="row"><div class="box grow">sam@…</div><span class="btn">Copy</span></div>
+        <div class="lab" style="margin-top:6px">Temporary password</div><div class="row"><div class="box grow">xxxx-xxxx-xxxx</div><span class="btn">Copy</span></div>
+        <div class="lab" style="margin-top:8px">Shown only once</div>
+        <div class="row" style="margin-top:10px;justify-content:flex-end"><div class="btn pri">Done</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Phone -->
+<section class="sheet" id="wf-phone">
+  <h1>WF-7 · Waiter on a phone</h1>
+  <p class="cap">Orders become cards; navigation moves to a bottom tab bar; all touch targets are at least 44 px.</p>
+  <div class="row" style="gap:40px;align-items:flex-start">
+    <div class="frame phone">
+      <div class="box dark row"><span class="grow">LOGO Restaurant Orders</span><span>? ⎋</span></div>
+      <b style="font-size:20px">My orders</b><div class="btn pri">+ New order</div>
+      <div class="box">🔍 Search table</div>
+      <div class="row"><span class="chip on">All</span><span class="chip">Open</span><span class="chip">Placed</span>…</div>
+      <div class="box row"><div class="box grey" style="width:40px;height:40px;display:grid;place-items:center">1</div><div class="col grow"><span class="chip" style="width:fit-content">● Placed ⏱ 40m</span><span class="lab">You · 2 items · 40 min ago</span></div>→</div>
+      <div class="box row"><div class="box grey" style="width:40px;height:40px;display:grid;place-items:center">2</div><div class="col grow"><span class="chip" style="width:fit-content">● Accepted</span><span class="lab">You · 1 item · 20 min ago</span></div>→</div>
+      <div class="box row"><div class="box grey" style="width:40px;height:40px;display:grid;place-items:center">5</div><div class="col grow"><span class="chip" style="width:fit-content">● Served</span><span class="lab">You · 1 item</span></div>→</div>
+      <div class="tabbar"><b>▣<br>Orders</b><span>＋<br>New</span><span>▥<br>Board</span><span>🔔<br>Late</span><span></span></div>
+    </div>
+    <div class="frame phone">
+      <div class="box dark row"><span class="grow">LOGO</span><span>? ⎋</span></div>
+      <div class="lab">← Orders</div>
+      <div class="row"><b style="font-size:20px">Table 9</b><span class="chip">● Accepted</span></div>
+      <div class="stepper"><span class="f"></span><i></i><span class="f"></span><i></i><span></span><i></i><span></span><i></i><span></span></div>
+      <div class="btn pri" style="padding:10px">Start preparing →</div>
+      <div class="box">🔍 Search the menu</div>
+      <div class="row"><span class="chip on">All</span><span class="chip">Mains</span><span class="chip">Drinks</span></div>
+      <div class="row"><div class="box grow" style="height:50px">Dish</div><div class="box grow" style="height:50px">Dish (2)</div></div>
+      <div class="box grey row"><span class="grow">Cart: 3 items</span><span class="btn pri">Send · $28</span></div>
+      <div class="box row"><b class="grow">Bill</b><b>$28.00</b></div>
+      <div class="tabbar"><b>▣<br>Orders</b><span>＋<br>New</span><span>▥<br>Board</span><span>🔔<br>Late</span><span></span></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

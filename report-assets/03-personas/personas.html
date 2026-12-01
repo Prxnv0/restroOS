@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Personas – Restaurant Orders</title>
+<style>
+  :root { --brand:#c2410c; --soft:#fff1e8; --ink:#1c1917; --ink2:#57534e; --line:#e7e5e4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f3f1; font-family: 'Segoe UI', Arial, sans-serif; color: var(--ink); }
+  .persona { width: 1200px; margin: 30px auto; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+  .top { display: grid; grid-template-columns: 260px 1fr; }
+  .side { background: #1c1917; color: #e7e5e4; padding: 30px 26px; }
+  .avatar { width: 150px; height: 150px; border-radius: 50%; margin: 0 auto 18px; display: block; }
+  .name { text-align: center; font-size: 26px; font-weight: 800; color: #fff; }
+  .role { text-align: center; color: #fdba74; font-weight: 700; margin-top: 4px; }
+  .facts { margin-top: 22px; font-size: 14.5px; line-height: 1.45; }
+  .facts div { display: grid; grid-template-columns: 92px 1fr; gap: 6px; margin-bottom: 8px; }
+  .facts b { color: #a8a29e; font-weight: 600; }
+  .meter { margin-top: 18px; font-size: 13px; }
+  .meter div { margin: 10px 0 4px; color: #d6d3d1; }
+  .bar { height: 8px; background: #44403c; border-radius: 4px; }
+  .bar span { display: block; height: 100%; border-radius: 4px; background: #fb923c; }
+  .main { padding: 28px 34px 30px; }
+  .quote { font-size: 21px; font-style: italic; color: var(--brand); border-left: 4px solid var(--brand); padding: 4px 0 4px 16px; margin-bottom: 20px; line-height: 1.4; }
+  .bio { color: var(--ink2); font-size: 15.5px; line-height: 1.6; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .box h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--brand); }
+  .box ul { margin: 0; padding-left: 18px; font-size: 14.5px; line-height: 1.55; }
+  .box.full { grid-column: 1 / -1; }
+  .needs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; font-size: 14.5px; }
+  .needs div { display: flex; gap: 8px; }
+  .needs span.tag { flex-shrink: 0; font-size: 11.5px; font-weight: 700; background: var(--soft); color: var(--brand); border-radius: 999px; padding: 2px 8px; height: fit-content; margin-top: 2px; }
+  .scenario { background: #fafaf9; }
+  .scenario p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--ink2); }
+  .label { position: absolute; }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────── Persona 1: Waiter ───────────────────────── -->
+<section class="persona" id="waiter">
+  <div class="top">
+    <aside class="side">
+      <svg class="avatar" viewBox="0 0 150 150" aria-hidden="true">
+        <circle cx="75" cy="75" r="75" fill="#fdba74"/>
+        <circle cx="75" cy="62" r="28" fill="#7c2d12"/>
+        <path d="M23 132c8-28 28-42 52-42s44 14 52 42" fill="#c2410c"/>
+        <rect x="56" y="98" width="38" height="8" rx="4" fill="#fff"/>
+      </svg>
+      <div class="name">Rohit Sharma</div>
+      <div class="role">Waiter · Primary user</div>
+      <div class="facts">
+        <div><b>Age</b>24</div>
+        <div><b>Experience</b>3 years serving</div>
+        <div><b>Workplace</b>Busy family restaurant, 12 tables</div>
+        <div><b>Shift</b>Evenings, 6–11 pm</div>
+        <div><b>Device</b>His own Android phone</div>
+      </div>
+      <div class="meter">
+        <div>Comfort with apps</div><div class="bar"><span style="width:80%"></span></div>
+        <div>Time to look at a screen</div><div class="bar"><span style="width:20%"></span></div>
+        <div>Patience for training</div><div class="bar"><span style="width:30%"></span></div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="quote">"I have one hand on a tray and four tables waving at me. If it takes more than a few taps, I'll write it on paper."</div>
+      <p class="bio">Rohit covers six to eight tables at once during the dinner rush. He takes orders standing at the table, often while the guests are still deciding, and he's the one guests ask "where's our food?". He's quick with phones but has no time to read instructions.</p>
+      <div class="grid">
+        <div class="box"><h3>Goals</h3><ul>
+          <li>Take an order in under a minute without mistakes</li>
+          <li>Know the moment a dish is ready to carry out</li>
+          <li>Answer "how long?" without walking to the kitchen</li>
+        </ul></div>
+        <div class="box"><h3>Frustrations (v1)</h3><ul>
+          <li>Typing the table number and choosing every dish from a long dropdown</li>
+          <li>Small buttons that are hard to hit on a phone</li>
+          <li>Can't see which stage an order is at, or how long it's been waiting</li>
+        </ul></div>
+        <div class="box full"><h3>What Rohit needs from v2</h3><div class="needs">
+          <div><span class="tag">C8</span>Tap the table on a floor grid, with busy tables marked</div>
+          <div><span class="tag">C11</span>Tap dishes into a cart, add "no onions", send once</div>
+          <div><span class="tag">C10</span>One big "next step" button and a clear progress bar</div>
+          <div><span class="tag">C2</span>Large touch targets and a bottom tab bar on his phone</div>
+          <div><span class="tag">C5</span>A waiting-time clock that turns red when a table is late</div>
+          <div><span class="tag">C25</span>Short tips the first time, not a manual</div>
+        </div></div>
+        <div class="box full scenario"><h3>Scenario</h3>
+          <p>Friday, 8:15 pm. A family of five sits at table 9. Rohit taps <b>New order → Table 9</b>, taps two burgers, adds "no onions", taps three sodas and sends it, all while they finish ordering. Ten minutes later his phone shows the order as <b>Ready</b>. When table 4 asks about their food, the board shows it has been preparing for 18 minutes, so he can give a real answer.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── Persona 2: Manager ───────────────────────── -->
+<section class="persona" id="manager">
+  <div class="top">
+    <aside class="side">
+      <svg class="avatar" viewBox="0 0 150 150" aria-hidden="true">
+        <circle cx="75" cy="75" r="75" fill="#c7d2fe"/>
+        <path d="M45 70c0-22 13-38 30-38s30 16 30 38v20H45z" fill="#1e1b4b"/>
+        <circle cx="75" cy="66" r="25" fill="#a16207"/>
+        <path d="M23 132c8-28 28-42 52-42s44 14 52 42" fill="#4338ca"/>
+      </svg>
+      <div class="name">Neha Kapoor</div>
+      <div class="role">Restaurant manager</div>
+      <div class="facts">
+        <div><b>Age</b>38</div>
+        <div><b>Experience</b>12 years, 5 as manager</div>
+        <div><b>Team</b>8 waiters, 4 kitchen staff</div>
+        <div><b>Works</b>Floor + back office</div>
+        <div><b>Device</b>Laptop at the counter, phone on the floor</div>
+      </div>
+      <div class="meter">
+        <div>Comfort with apps</div><div class="bar"><span style="width:60%"></span></div>
+        <div>Time to look at a screen</div><div class="bar"><span style="width:55%"></span></div>
+        <div>Need for overview</div><div class="bar"><span style="width:95%"></span></div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="quote">"I don't want to find out a table waited 40 minutes from an angry review. I want to see it while I can still fix it."</div>
+      <p class="bio">Neha runs service, keeps the menu and prices up to date, and handles staffing. Waiters come and go, and dishes sell out mid-service. She checks the numbers at the end of the day and needs to step in fast when something goes wrong.</p>
+      <div class="grid">
+        <div class="box"><h3>Goals</h3><ul>
+          <li>Spot late orders early and fix them</li>
+          <li>Mark a dish sold out in seconds</li>
+          <li>Add a new waiter, or remove one who left, without help</li>
+        </ul></div>
+        <div class="box"><h3>Frustrations (v1)</h3><ul>
+          <li>Late alerts listed by a code like "3f9a2c1d", with no table and no link</li>
+          <li>Filtering orders by waiter needs an ID or email</li>
+          <li>No way to add or remove staff accounts from the app</li>
+        </ul></div>
+        <div class="box full"><h3>What Neha needs from v2</h3><div class="needs">
+          <div><span class="tag">C19</span>Dashboard cards that open the matching orders</div>
+          <div><span class="tag">C17</span>Late orders by table, with an "Open order" button</div>
+          <div><span class="tag">C18</span>One-tap "sold out" switch with Undo</div>
+          <div><span class="tag">C6</span>Filter orders by waiter name, not ID</div>
+          <div><span class="tag">C22</span>Staff page: add, reset password, deactivate</div>
+          <div><span class="tag">C13</span>Confirmation before cancelling or archiving</div>
+        </div></div>
+        <div class="box full scenario"><h3>Scenario</h3>
+          <p>Saturday, 7:40 pm. The salmon runs out. Neha flips its switch on the <b>Menu</b> page and waiters stop seeing it straight away. The dashboard shows "2 orders are running late"; she opens the first one, sees it is stuck at Preparing, and walks to the kitchen. On Monday a new waiter, Sam, starts: she adds Sam on the <b>Staff</b> page and hands over the temporary password.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── Persona 3: Kitchen staff ───────────────────────── -->
+<section class="persona" id="kitchen">
+  <div class="top">
+    <aside class="side">
+      <svg class="avatar" viewBox="0 0 150 150" aria-hidden="true">
+        <circle cx="75" cy="75" r="75" fill="#bbf7d0"/>
+        <path d="M48 44c0-12 12-18 27-18s27 6 27 18v8H48z" fill="#fff" stroke="#d6d3d1" stroke-width="2"/>
+        <circle cx="75" cy="70" r="24" fill="#78350f"/>
+        <path d="M23 132c8-28 28-42 52-42s44 14 52 42" fill="#fff" stroke="#d6d3d1" stroke-width="2"/>
+      </svg>
+      <div class="name">Suresh Yadav</div>
+      <div class="role">Head cook · Kitchen staff</div>
+      <div class="facts">
+        <div><b>Age</b>45</div>
+        <div><b>Experience</b>20 years in kitchens</div>
+        <div><b>Station</b>Main line, leads 3 cooks</div>
+        <div><b>Shift</b>Lunch and dinner</div>
+        <div><b>Device</b>Tablet on the kitchen wall</div>
+      </div>
+      <div class="meter">
+        <div>Comfort with apps</div><div class="bar"><span style="width:30%"></span></div>
+        <div>Hands free to touch a screen</div><div class="bar"><span style="width:15%"></span></div>
+        <div>Need to see what's next</div><div class="bar"><span style="width:100%"></span></div>
+      </div>
+    </aside>
+    <div class="main">
+      <div class="quote">"Just show me what to cook next, in big letters. My hands are wet and I'm reading from three metres away."</div>
+      <p class="bio">Suresh decides the cooking order for every ticket. In the paper system, tickets fell off the board or got buried, and he only found out when a waiter came in angry. He isn't keen on technology but will use anything that saves him from shouting across the pass.</p>
+      <div class="grid">
+        <div class="box"><h3>Goals</h3><ul>
+          <li>See every waiting order and what's in it, at a glance</li>
+          <li>Cook the oldest orders first</li>
+          <li>Tell the waiters a dish is ready without walking out</li>
+        </ul></div>
+        <div class="box"><h3>Frustrations (v1)</h3><ul>
+          <li>No kitchen view: orders have to be opened one by one</li>
+          <li>No way to tell which orders are late</li>
+          <li>Small text and dense tables, unreadable from a distance</li>
+        </ul></div>
+        <div class="box full"><h3>What Suresh needs from v2</h3><div class="needs">
+          <div><span class="tag">C16</span>Kitchen board: one column per stage, oldest first</div>
+          <div><span class="tag">C16</span>Each card lists the dishes and notes ("no salt please")</div>
+          <div><span class="tag">C5</span>Waiting time turns amber at 15 and red at 30 minutes</div>
+          <div><span class="tag">C16</span>One big button: "Start preparing", "Mark ready"</div>
+          <div><span class="tag">C16</span>Refreshes on its own every 20 seconds</div>
+          <div><span class="tag">C20</span>Status shown by colour, dot and word</div>
+        </div></div>
+        <div class="box full scenario"><h3>Scenario</h3>
+          <p>Friday, 8:20 pm. Six orders are open. The <b>Kitchen board</b> on the wall tablet shows table 1 in red: 34 minutes, still Placed. Suresh taps <b>Accept order</b>, then <b>Start preparing</b>, and has the line cook start on it first. When the burgers are plated he taps <b>Mark ready</b>, and Rohit sees it on his phone without anyone shouting.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

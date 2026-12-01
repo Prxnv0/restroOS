@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sitemaps – Restaurant Orders</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; font-family: 'Segoe UI', Arial, sans-serif; color: #1c1917; }
+  .map { width: max-content; min-width: 1200px; margin: 30px auto; padding: 34px 40px 40px; background: #fff; border: 1px solid #e7e5e4; border-radius: 16px; }
+  h1 { margin: 0 0 4px; font-size: 26px; }
+  .sub { color: #57534e; margin: 0 0 26px; font-size: 15px; }
+  .node { border: 2px solid #1c1917; border-radius: 10px; padding: 9px 14px; min-width: 128px; max-width: 220px; background: #fff; font-weight: 700; font-size: 15px; text-align: center; position: relative; }
+  .node small { display: block; font-weight: 500; color: #57534e; font-size: 12.5px; margin-top: 2px; }
+  .node.root { background: #1c1917; color: #fff; }
+  .node.root small { color: #d6d3d1; }
+  .node.new { border-color: #c2410c; background: #fff1e8; }
+  .node.new::after { content: 'NEW'; position: absolute; top: -10px; right: -8px; background: #c2410c; color: #fff; font-size: 10.5px; padding: 1px 7px; border-radius: 999px; letter-spacing: .05em; }
+  .node.mgr { border-style: dashed; }
+  .node.bad { border-color: #b91c1c; background: #fef2f2; }
+  .node.overlay { border-style: dotted; background: #fafaf9; }
+  .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
+  .tree ul { display: flex; justify-content: center; padding-top: 26px; position: relative; }
+  .tree li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 26px 6px 0; }
+  .tree > li { padding-top: 0; }
+  /* connectors */
+  .tree ul::before { content: ''; position: absolute; top: 0; left: 50%; height: 26px; border-left: 2px solid #a8a29e; }
+  .tree li::before, .tree li::after { content: ''; position: absolute; top: 0; height: 26px; width: 50%; border-top: 2px solid #a8a29e; }
+  .tree li::before { right: 50%; }
+  .tree li::after { left: 50%; border-left: 2px solid #a8a29e; }
+  .tree li:first-child::before, .tree li:last-child::after { border-top: 0; }
+  .tree li:only-child::before, .tree li:only-child::after { display: none; }
+  .tree li:only-child { padding-top: 0; }
+  .tree li:last-child::before { border-right: 2px solid #a8a29e; border-radius: 0 8px 0 0; }
+  .tree li:first-child::after { border-radius: 8px 0 0 0; }
+  .tree > li::before, .tree > li::after, .tree ul.top::before { display: none; }
+  .tree ul.top { padding-top: 0; }
+  .legend { display: flex; gap: 22px; margin-top: 30px; font-size: 13.5px; color: #57534e; flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 30px; height: 18px; border-radius: 5px; border: 2px solid #1c1917; display: inline-block; }
+  .notes { margin-top: 18px; font-size: 14px; color: #44403c; line-height: 1.6; }
+  .notes b { color: #c2410c; }
+  .lane { margin-top: 18px; }
+  .lane-title { font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; color: #78716c; text-align: center; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<!-- ───────────────────────────── v1 ───────────────────────────── -->
+<section class="map" id="v1">
+  <h1>v1 sitemap (before)</h1>
+  <p class="sub">One flat bar of buttons for everyone. Manager-only items appear in the same row. No kitchen view, no staff management, no help.</p>
+  <ul class="tree">
+    <li>
+      <div class="node root">Sign in<small>/login · demo passwords shown as text</small></div>
+      <ul>
+        <li><div class="node bad">Home "/"<small>blank page (redirect broken)</small></div></li>
+        <li>
+          <div class="node">Top bar (all users)<small>Orders · + New</small></div>
+          <ul>
+            <li>
+              <div class="node">Orders list<small>/orders · waiter column shows "—"</small></div>
+              <ul><li><div class="node">Order detail<small>status buttons, collaborators, lines, add line, history, notes: one long page</small></div></li></ul>
+            </li>
+            <li><div class="node">New order<small>/orders/new · free-text table number</small></div></li>
+          </ul>
+        </li>
+        <li>
+          <div class="node mgr">Top bar (manager only)<small>Menu · Dashboard · Alerts</small></div>
+          <ul>
+            <li><div class="node mgr">Menu<small>/menu · flat table</small></div></li>
+            <li><div class="node mgr">Dashboard<small>/dashboard · tables of numbers</small></div></li>
+            <li><div class="node mgr">Alerts<small>/alerts · orders shown by ID code</small></div></li>
+          </ul>
+        </li>
+        <li><div class="node bad">Not found<small>plain text</small></div></li>
+      </ul>
+    </li>
+  </ul>
+  <div class="legend">
+    <span><i></i>Page for everyone</span>
+    <span><i style="border-style:dashed"></i>Manager only</span>
+    <span><i style="border-color:#b91c1c;background:#fef2f2"></i>Problem</span>
+  </div>
+  <div class="notes">8 screens. Waiters reach orders through 2 buttons; managers get 3 more in the same bar with no "you are here" highlight. Alerts work for waiters but aren't in their navigation.</div>
+</section>
+
+<!-- ───────────────────────────── v2 ───────────────────────────── -->
+<section class="map" id="v2">
+  <h1>v2 sitemap (after)</h1>
+  <p class="sub">Navigation built around each role. New screens for the kitchen, staff and first sign-in; help available everywhere.</p>
+  <ul class="tree">
+    <li>
+      <div class="node root">Sign in<small>/login · one-tap demo accounts · plain-language errors</small></div>
+      <ul>
+        <li><div class="node new">Choose your password<small>/change-password · forced on first sign-in</small></div></li>
+        <li>
+          <div class="node">Waiter home<small>lands on My orders</small></div>
+          <ul>
+            <li>
+              <div class="node">My orders<small>/orders · chips, sort, cards on phone</small></div>
+              <ul><li>
+                <div class="node">Order detail<small>stepper · menu + cart · bill</small></div>
+                <ul>
+                  <li><div class="node overlay">Activity<small>tab</small></div></li>
+                  <li><div class="node overlay">Notes<small>tab</small></div></li>
+                  <li><div class="node overlay">Team<small>tab</small></div></li>
+                </ul>
+              </li></ul>
+            </li>
+            <li><div class="node">New order<small>/orders/new · table grid</small></div></li>
+            <li><div class="node new">Kitchen board<small>/board · stages, wait times</small></div></li>
+            <li><div class="node">Late orders<small>/alerts · now visible to waiters</small></div></li>
+          </ul>
+        </li>
+        <li>
+          <div class="node mgr">Manager home<small>lands on Dashboard</small></div>
+          <ul>
+            <li><div class="node mgr">Dashboard<small>/dashboard · cards link to orders</small></div></li>
+            <li><div class="node">All orders + everything a waiter has</div></li>
+            <li><div class="node mgr">Menu<small>/menu · categories, switches</small></div></li>
+            <li><div class="node new mgr">Staff<small>/staff · add, reset, deactivate</small></div></li>
+          </ul>
+        </li>
+      </ul>
+    </li>
+  </ul>
+  <div class="lane">
+    <div class="lane-title">Available on every page</div>
+    <ul class="tree"><li><ul class="top">
+      <li><div class="node new overlay">Help panel<small>sidebar · "?" icon · ? key</small></div></li>
+      <li><div class="node overlay">Change password<small>sidebar</small></div></li>
+      <li><div class="node overlay">Sign out</div></li>
+      <li><div class="node">404 page<small>explains + "Go to home"</small></div></li>
+    </ul></li></ul>
+  </div>
+  <div class="legend">
+    <span><i></i>Page for everyone</span>
+    <span><i style="border-style:dashed"></i>Manager only</span>
+    <span><i style="border-color:#c2410c;background:#fff1e8"></i>New in v2</span>
+    <span><i style="border-style:dotted;background:#fafaf9"></i>Panel / tab, not a separate page</span>
+  </div>
+  <div class="notes"><b>What changed:</b> each role has its own home and a sidebar that highlights the current page. Kitchen board, Staff and "Choose your password" are new.
+    Order detail is split into tabs instead of one long page. Late orders and Help are available to everyone.</div>
+</section>
+
+</body>
+</html>
