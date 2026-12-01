@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { fetchBoard, changeOrderStatus } from '../api';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import { Tip } from '../components/Help';
 import { AgePill, Banner, Button, EmptyState, Skeleton, useToast, useDocumentTitle } from '../components/ui';
 import { NEXT_STATUS, ACTION_LABEL, statusLabel, minutesSince, ageLevel, LATE_MINUTES } from '../lib/format';
 
@@ -76,6 +77,11 @@ export default function KitchenBoardPage() {
           <Link to="/orders/new" className="btn btn-primary"><Icon name="plus" /> New order</Link>
         </div>
       </div>
+
+      <Tip id="board" title="Reading the board">
+        Each column is a stage. Cards with a red edge have waited over 30 minutes. Press the button on a card
+        to move that order to the next stage. The board updates itself every 20 seconds.
+      </Tip>
 
       {late > 0 && (
         <Banner type="error">

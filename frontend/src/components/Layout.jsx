@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { fetchAlerts } from '../api';
 import Icon from './Icon';
 import { initials } from '../lib/format';
+import { useHelp } from './Help';
 
 function useAlertCount(enabled) {
   const [count, setCount] = useState(0);
@@ -25,6 +26,7 @@ export default function Layout({ children }) {
   const { user, isManager, logout } = useAuth();
   const navigate = useNavigate();
   const alertCount = useAlertCount(!!user);
+  const { open: openHelp } = useHelp();
 
   const items = [
     ...(isManager ? [{ to: '/dashboard', icon: 'chart', label: 'Dashboard' }] : []),
@@ -67,6 +69,9 @@ export default function Layout({ children }) {
             </div>
           </div>
           <div className="nav">
+            <a href="#help" onClick={(e) => { e.preventDefault(); openHelp(); }} aria-keyshortcuts="?">
+              <Icon name="help" /> Help <kbd className="nav-kbd">?</kbd>
+            </a>
             <NavLink to="/change-password"><Icon name="user" /> Change password</NavLink>
             <a href="#logout" onClick={(e) => { e.preventDefault(); handleLogout(); }}>
               <Icon name="logout" /> Sign out
@@ -82,6 +87,9 @@ export default function Layout({ children }) {
             Restaurant Orders
           </Link>
           <div className="row" style={{ gap: 8 }}>
+            <button className="icon-btn" style={{ color: '#fff' }} onClick={openHelp} aria-label="Help">
+              <Icon name="help" />
+            </button>
             <span className="avatar" title={`${user?.name} (${user?.role})`} style={{ width: 32, height: 32 }}>{initials(user?.name)}</span>
             <button className="icon-btn" style={{ color: '#fff' }} onClick={handleLogout} aria-label="Sign out">
               <Icon name="logout" />

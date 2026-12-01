@@ -48,6 +48,8 @@ Code: v1 is git tag `v1-baseline`. Run `git diff v1-baseline` to see every chang
 | C21 | Unknown URL | Plain text "Not found." | Help users recover from errors | 404 page with explanation and "Go to home" | 1 |
 | C22 | Staff (manager) | **No way to add staff.** Accounts only existed if a developer ran the seed script; nothing happened when a waiter left | Match with real world; User control & freedom | New Staff page: add a waiter (name + email), one-time temporary password with Copy buttons, reset password, deactivate with a warning about their open orders, reactivate, Undo | 4 |
 | C23 | First sign-in / account | No way to change your password; a manager-chosen password would stay forever | Error prevention (security); User control | Forced "Choose your own password" screen on first sign-in, strength meter, show passwords, "Change password" in the sidebar | 3 |
+| C25 | All screens | **No help at all**: nothing explains statuses, why an order can't be cancelled, or how to fix a mistake | Help and documentation | Help panel (sidebar, "?" icon on phones, or the `?` key) with page-specific steps for your role, order stages and FAQs; first-time tips on 5 screens, which can be shown again from the panel | 3 |
+| C26 | All screens | Lighthouse accessibility average **91/100**: low-contrast text, unlabelled fields and dropdowns, a table cell without a header | Accessibility | Every audited page scores **100/100** with no failed checks (see "Accessibility results" below) | 2 |
 | C24 | Deactivated account | (not possible in v1) | Help users recognise, diagnose & recover from errors | A deactivated waiter is signed out at once and sees "This account has been deactivated. Please speak to your manager." instead of a generic error | 2 |
 
 ---
@@ -126,10 +128,43 @@ Name files like `C08-v1-new-order.png` / `C08-v2-new-order.png` so they match th
 
 > Running the backend tests or the seed script resets the database, which removes any waiters you added by hand. Add them again before taking these screenshots.
 
+### C25: Help and first-time tips
+- **v1:** there's no help anywhere, so just note that.
+- **v2:** open **New order** → capture the yellow tip "Pick the table, then the dishes".
+- **v2:** click **Help** in the sidebar (or press `?`) → capture the panel showing "On this page", "Order stages" and "Common questions".
+- **v2:** in the panel, click **Show first-time tips again** to bring the tips back for more screenshots.
+
+### C26: Lighthouse accessibility
+- Open `report-evidence/lighthouse/v1-order-detail.html` and `v2-order-detail.html` in a browser → capture the score circles (80 vs 100).
+- Optionally capture the v1 "failed audits" list.
+
 ### C21: 404
 - **v1:** go to `/xyz` → "Not found."  **v2:** `/xyz` → the 404 page.
 
 ---
+
+## Accessibility results (Chrome Lighthouse)
+
+Same pages, same data, same desktop size (1366×860), signed in as the demo manager. Both versions were run
+locally against the same backend (v1 from tag `v1-baseline` on port 5174, v2 on 5173), so only the interface differs.
+
+| Page | v1 | v2 | What Lighthouse flagged in v1 |
+|---|---|---|---|
+| Sign in | 91 | **100** | Low-contrast text (4 elements) |
+| Orders list | 84 | **100** | Search box and 3 dropdowns without labels |
+| New order | 91 | **100** | Low-contrast text |
+| Order detail | 80 | **100** | Low-contrast text; a field and a dropdown without labels |
+| Menu | 92 | **100** | 12 checkboxes/fields without labels; table cell without a header |
+| Dashboard | 100 | **100** | none |
+| Late orders | 100 | **100** | none |
+| Kitchen board | n/a | **100** | new in v2 |
+| Staff | n/a | **100** | new in v2 |
+
+**Average over the 7 shared pages: v1 91.1 → v2 100.** The full HTML reports are in `report-evidence/lighthouse/`.
+Lighthouse only checks what can be tested automatically, so the usability test is still needed.
+
+The first v2 audit found 3 issues, which were fixed: the "Show" password link was a small tap target,
+and the table buttons and dashboard bars had spoken labels that didn't match their visible text.
 
 ## Backend changes that support the UI
 
@@ -160,6 +195,7 @@ All additive; every original requirement and API stays the same.
 | `frontend/src/lib/format.js` | Plain-language status labels, money, "x min ago" |
 | `frontend/src/pages/KitchenBoardPage.jsx` | **New** kitchen board (C16) |
 | `frontend/src/pages/StaffPage.jsx` | **New** staff management (C22) |
+| `frontend/src/components/Help.jsx` | **New** Help panel + first-time tips (C25) |
 | `frontend/src/pages/ChangePasswordPage.jsx` | **New** first-sign-in / change password (C23) |
 | `frontend/src/pages/*.jsx` | Every other page redesigned (see table above) |
 

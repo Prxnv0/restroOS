@@ -12,6 +12,7 @@ import {
 } from '../api';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import { Tip } from '../components/Help';
 import {
   StatusBadge, AgePill, Banner, Button, ConfirmDialog, Modal, EmptyState,
   Skeleton, useToast, useDocumentTitle,
@@ -354,6 +355,10 @@ function MenuPicker({ menu, orderId, onSent, autoFocus }) {
 
   return (
     <>
+      <Tip id="order-detail" title="Taking the order">
+        Tap dishes to put them in the cart, use + and − for quantity, then press <b>Send to kitchen</b>.
+        The orange button at the top moves the order to its next stage.
+      </Tip>
       <div className="card-head"><h2>Add dishes</h2><span className="hint">Tap a dish to add it</span></div>
       <div className="input-icon">
         <Icon name="search" size={18} />

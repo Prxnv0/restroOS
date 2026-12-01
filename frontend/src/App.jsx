@@ -12,6 +12,7 @@ import StaffPage from './pages/StaffPage';
 import ChangePasswordPage from './pages/ChangePasswordPage';
 import { ProtectedRoute, homeFor } from './components/ProtectedRoute';
 import { ToastProvider, useDocumentTitle } from './components/ui';
+import { HelpProvider } from './components/Help';
 import './styles.css';
 
 // Role-aware landing page: managers start on the dashboard, waiters on their orders.
@@ -41,6 +42,7 @@ export default function App() {
   return (
     <AuthProvider>
       <ToastProvider>
+        <HelpProvider>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<Home />} />
@@ -55,6 +57,7 @@ export default function App() {
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route path="*" element={guard(<NotFound />)} />
         </Routes>
+        </HelpProvider>
       </ToastProvider>
     </AuthProvider>
   );

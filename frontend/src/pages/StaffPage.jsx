@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { fetchStaff, createStaff, resetStaffPassword, setStaffActive } from '../api';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import { Tip } from '../components/Help';
 import {
   Banner, Button, ConfirmDialog, EmptyState, Modal, SkeletonRows, useToast, useDocumentTitle,
 } from '../components/ui';
@@ -84,6 +85,11 @@ export default function StaffPage() {
         </div>
         <button className="btn btn-primary btn-lg" onClick={() => setAdding(true)}><Icon name="plus" /> Add waiter</button>
       </div>
+
+      <Tip id="staff" title="Adding and removing staff">
+        "Add waiter" gives you a temporary password to hand over. The waiter picks their own when they first sign in.
+        When someone leaves, deactivate them instead of deleting: their past orders are kept.
+      </Tip>
 
       {error && <Banner type="error">{error}</Banner>}
 

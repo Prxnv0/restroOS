@@ -1,0 +1,180 @@
+[
+  {
+    "version": "v1",
+    "page": "login",
+    "url": "http://localhost:5174/login",
+    "finalUrl": "http://localhost:5174/login",
+    "score": 91,
+    "failed": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "items": 4
+      }
+    ]
+  },
+  {
+    "version": "v1",
+    "page": "orders",
+    "url": "http://localhost:5174/orders",
+    "finalUrl": "http://localhost:5174/orders",
+    "score": 84,
+    "failed": [
+      {
+        "id": "label",
+        "title": "Form elements do not have associated labels",
+        "items": 1
+      },
+      {
+        "id": "select-name",
+        "title": "Select elements do not have associated label elements.",
+        "items": 3
+      }
+    ]
+  },
+  {
+    "version": "v1",
+    "page": "orders-new",
+    "url": "http://localhost:5174/orders/new",
+    "finalUrl": "http://localhost:5174/orders/new",
+    "score": 91,
+    "failed": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "items": 1
+      }
+    ]
+  },
+  {
+    "version": "v1",
+    "page": "order-detail",
+    "url": "http://localhost:5174/orders/e520f633-8af2-4970-a6c1-f2833420f6e5",
+    "finalUrl": "http://localhost:5174/orders/e520f633-8af2-4970-a6c1-f2833420f6e5",
+    "score": 80,
+    "failed": [
+      {
+        "id": "color-contrast",
+        "title": "Background and foreground colors do not have a sufficient contrast ratio.",
+        "items": 2
+      },
+      {
+        "id": "label",
+        "title": "Form elements do not have associated labels",
+        "items": 1
+      },
+      {
+        "id": "select-name",
+        "title": "Select elements do not have associated label elements.",
+        "items": 1
+      }
+    ]
+  },
+  {
+    "version": "v1",
+    "page": "menu",
+    "url": "http://localhost:5174/menu",
+    "finalUrl": "http://localhost:5174/menu",
+    "score": 92,
+    "failed": [
+      {
+        "id": "label",
+        "title": "Form elements do not have associated labels",
+        "items": 12
+      },
+      {
+        "id": "td-has-header",
+        "title": "`<td>` elements in a large `<table>` do not have table headers.",
+        "items": 1
+      }
+    ]
+  },
+  {
+    "version": "v1",
+    "page": "dashboard",
+    "url": "http://localhost:5174/dashboard",
+    "finalUrl": "http://localhost:5174/dashboard",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v1",
+    "page": "alerts",
+    "url": "http://localhost:5174/alerts",
+    "finalUrl": "http://localhost:5174/alerts",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "login",
+    "url": "http://localhost:5173/login",
+    "finalUrl": "http://localhost:5173/login",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "orders",
+    "url": "http://localhost:5173/orders",
+    "finalUrl": "http://localhost:5173/orders",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "orders-new",
+    "url": "http://localhost:5173/orders/new",
+    "finalUrl": "http://localhost:5173/orders/new",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "order-detail",
+    "url": "http://localhost:5173/orders/e520f633-8af2-4970-a6c1-f2833420f6e5",
+    "finalUrl": "http://localhost:5173/orders/e520f633-8af2-4970-a6c1-f2833420f6e5",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "menu",
+    "url": "http://localhost:5173/menu",
+    "finalUrl": "http://localhost:5173/menu",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "dashboard",
+    "url": "http://localhost:5173/dashboard",
+    "finalUrl": "http://localhost:5173/dashboard",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "alerts",
+    "url": "http://localhost:5173/alerts",
+    "finalUrl": "http://localhost:5173/alerts",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "board",
+    "url": "http://localhost:5173/board",
+    "finalUrl": "http://localhost:5173/board",
+    "score": 100,
+    "failed": []
+  },
+  {
+    "version": "v2",
+    "page": "staff",
+    "url": "http://localhost:5173/staff",
+    "finalUrl": "http://localhost:5173/staff",
+    "score": 100,
+    "failed": []
+  }
+]

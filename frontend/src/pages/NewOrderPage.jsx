@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { createOrder, fetchBoard } from '../api';
 import Icon from '../components/Icon';
+import { Tip } from '../components/Help';
 import { Banner, Button, StatusBadge, useToast, useDocumentTitle } from '../components/ui';
 import { timeAgo } from '../lib/format';
 
@@ -60,6 +61,11 @@ export default function NewOrderPage() {
         </div>
       </div>
 
+      <Tip id="new-order" title="Pick the table, then the dishes">
+        Tap the table where the guests are sitting. Tables marked "Open order" already have one running,
+        so you can add to that instead of starting a second order.
+      </Tip>
+
       <div className="card">
         <div className="card-head">
           <h2>Which table?</h2>
@@ -78,7 +84,6 @@ export default function NewOrderPage() {
                 type="button"
                 className={`table-btn${b ? ' busy' : ''}`}
                 aria-pressed={!useCustom && selected === t}
-                aria-label={`Table ${t}${b ? ', has an open order' : ', free'}`}
                 onClick={() => { setSelected(t); setUseCustom(false); setError(''); }}
               >
                 <span className="hint" style={{ fontSize: '0.72rem' }}>TABLE</span>

@@ -119,7 +119,7 @@ export default function DashboardPage() {
         <div className="card">
           <div className="card-head"><h2>Orders by status</h2><span className="hint">Click a bar to see those orders</span></div>
           {STATUS_ORDER.filter((s) => s in status_breakdown).map((s) => (
-            <Link key={s} to={`/orders?status=${s}`} className="bar-row" aria-label={`${status_breakdown[s]} ${statusLabel(s)} orders`}>
+            <Link key={s} to={`/orders?status=${s}`} className="bar-row">
               <span className={`status st-${s.toLowerCase()}`} style={{ justifySelf: 'start' }}>{statusLabel(s)}</span>
               <span className="bar-track"><span className="bar-fill" style={{ width: `${(status_breakdown[s] / statusMax) * 100}%`, background: `var(--st-${s.toLowerCase()})` }} /></span>
               <b className="num" style={{ textAlign: 'right' }}>{status_breakdown[s]}</b>

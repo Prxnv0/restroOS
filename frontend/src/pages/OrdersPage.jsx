@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, fetchOrders, fetchWaiters } from '../api';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
+import { Tip } from '../components/Help';
 import { StatusBadge, AgePill, Banner, EmptyState, SkeletonRows, useDebounced, useDocumentTitle } from '../components/ui';
 import { statusLabel, timeAgo, fullDate, OPEN_STATUSES } from '../lib/format';
 
@@ -117,6 +118,11 @@ export default function OrdersPage() {
         </div>
         <Link to="/orders/new" className="btn btn-primary btn-lg"><Icon name="plus" /> New order</Link>
       </div>
+
+      <Tip id="orders" title="Finding an order">
+        Tap any row to open the order. Use the chips to show one stage. "Open" means not yet served.
+        The coloured clock turns amber after 15 minutes and red after 30.
+      </Tip>
 
       <div className="card">
         {/* Filters */}
