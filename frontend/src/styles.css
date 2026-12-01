@@ -1,0 +1,205 @@
+/* Minimal global styles. Per the plan: no Tailwind, no component library.
+   These rules are intentionally small and will grow alongside pages. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: #1a1a1a;
+  background: #f7f7f8;
+}
+
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+.app-header {
+  padding: 12px 20px;
+  background: #1a1a1a;
+  color: white;
+  font-weight: 600;
+}
+.app-header a { color: white; text-decoration: none; }
+main { flex: 1; padding: 20px; max-width: 1100px; width: 100%; margin: 0 auto; }
+button {
+  cursor: pointer;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  background: white;
+  border-radius: 4px;
+  font: inherit;
+}
+button.primary { background: #2563eb; color: white; border-color: #2563eb; }
+button.danger { background: #dc2626; color: white; border-color: #dc2626; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+input, select, textarea {
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+}
+table { width: 100%; border-collapse: collapse; background: white; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e5e5e5; }
+th { background: #f0f0f1; font-weight: 600; }
+.card { background: white; padding: 16px; border-radius: 6px; border: 1px solid #e5e5e5; margin-bottom: 16px; }
+.error { color: #b91c1c; background: #fee2e2; padding: 8px 12px; border-radius: 4px; }
+.muted { color: #6b7280; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; margin-bottom: 4px; font-weight: 500; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; }
+
+.login-container { display: flex; justify-content: center; padding: 40px 20px; }
+.login-card { max-width: 360px; width: 100%; }
+.login-card h1 { margin: 0 0 4px; font-size: 20px; }
+.login-card form button { width: 100%; padding: 8px; }
+.login-card code { background: #f0f0f1; padding: 1px 4px; border-radius: 3px; font-size: 11px; }
+
+.app-nav { display: flex; justify-content: space-between; align-items: center; }
+.nav-links { display: flex; gap: 16px; }
+.nav-links a { color: white; text-decoration: none; font-weight: 400; font-size: 14px; }
+.nav-links a:hover { text-decoration: underline; }
+.nav-links button { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); padding: 4px 10px; }
+.nav-links button:hover { background: rgba(255,255,255,0.1); }
+.user-info { font-size: 13px; opacity: 0.9; }
+.user-info button { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); padding: 4px 10px; }
+
+/* Status badge for orders (M4) */
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.status-placed { background: #dbeafe; color: #1e40af; }
+.status-accepted { background: #ddd6fe; color: #5b21b6; }
+.status-preparing { background: #fef3c7; color: #92400e; }
+.status-ready { background: #d1fae5; color: #065f46; }
+.status-served { background: #e5e7eb; color: #374151; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+
+/* Milestone 8: Manager Views */
+.nav-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: #dc2626;
+  color: white;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 16px;
+  text-align: center;
+}
+
+.metric-tile {
+  background: #f7f7f8;
+  padding: 12px 16px;
+  border-radius: 6px;
+  text-align: center;
+}
+.metric-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.2;
+}
+.metric-label {
+  font-size: 12px;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-top: 4px;
+}
+
+/* M9: Order detail — history timeline */
+.timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+
+.timeline-entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+/* Vertical line connecting entries */
+.timeline-entry:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 16px;
+  bottom: -12px;
+  width: 2px;
+  background: #e5e7eb;
+}
+
+.timeline-marker {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d1d5db;
+  border: 2px solid #9ca3af;
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.timeline-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-text {
+  font-size: 13px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.timeline-text strong {
+  color: #374151;
+}
+
+.timeline-text em {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.timeline-time {
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+/* M9: Order detail — notes list */
+.notes-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.note-entry {
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f1;
+}
+
+.note-entry:last-child {
+  border-bottom: none;
+}
+
+.note-meta {
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.note-content {
+  font-size: 13px;
+  color: #374151;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
