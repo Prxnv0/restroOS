@@ -11,6 +11,7 @@ services:
   - type: web
     name: restroos-api
     runtime: node
+    plan: free               # free web service (sleeps after 15 min idle)
     region: singapore        # closest Render region to the v2 Supabase database (Tokyo)
     rootDir: backend
     # The schema lives in ../prisma; copy it next to package.json so Prisma finds @prisma/client.
