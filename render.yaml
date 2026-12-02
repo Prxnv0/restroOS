@@ -1,4 +1,4 @@
-# Render Blueprint — Restaurant Orders Backend
+# Render Blueprint — RestroOS v2 (usability redesign) backend
 # Deploy: render.com → New → Blueprint → upload this file (or connect GitHub repo)
 #
 # After deploying, go to the Render service → Environment and set:
@@ -9,11 +9,12 @@
 
 services:
   - type: web
-    name: restaurant-orders-api
+    name: restroos-api
     runtime: node
-    region: oregon           # pick whichever region is closest to your users
+    region: singapore        # closest Render region to the v2 Supabase database (Tokyo)
     rootDir: backend
-    buildCommand: npm install && npx prisma generate
+    # The schema lives in ../prisma; copy it next to package.json so Prisma finds @prisma/client.
+    buildCommand: npm install && mkdir -p prisma && cp ../prisma/schema.prisma prisma/schema.prisma && npx prisma generate --schema prisma/schema.prisma
     startCommand: node src/index.js
     healthCheckPath: /api/health
     envVars:
@@ -37,7 +38,7 @@ services:
       - key: NODE_ENV
         value: "production"
       - key: APP_TIMEZONE
-        value: "UTC"
+        value: "Asia/Kolkata"
       # FRONTEND_ORIGIN is set in the Render dashboard after Vercel is deployed (see step 7 of DEPLOY.md)
       - key: FRONTEND_ORIGIN
         sync: false
